@@ -45,7 +45,8 @@ test('Publication covers use existing responsive assets without replacing source
     assert.match(entry, /scene_alt: .+/);
     assert.ok(readFileSync(join(__dirname, '..', papers.find(p => p.id === id).image.slice(1))).length);
   }
-  assert.match(read('_includes/home-research.html'), /srcset="\{\{ visual\.scene_small \| relative_url \}\} 720w/);
+  assert.match(read('_includes/research-gallery.html'), /srcset="\{\{ slide\.image_small \| relative_url \}\} 720w,\s*\{\{ slide\.image \| relative_url \}\} 1440w/);
+  assert.match(read('_includes/research-chapter-art.html'), /srcset="\{\{ include\.direction\.image_small \| relative_url \}\} 480w/);
 });
 
 test('Footer separates contacts, private tools and privacy without removing destinations', () => {
@@ -75,8 +76,8 @@ test('Journal badges use coral, green and blue fills while preserving fireworks 
     assert.ok(publications.includes(name));
   }
   assert.match(read('assets/site.js'), /pub-chip-burst/);
-  assert.match(read('_layouts/default.html'), /assets\/site\.css[^\n]*20261101b/);
-  assert.match(read('_layouts/default.html'), /assets\/home-research\.css[^\n]*20261101b/);
+  assert.match(read('_layouts/default.html'), /assets\/site\.css[^\n]*20261202/);
+  assert.match(read('_layouts/default.html'), /if page\.research_gallery %\}\s*<link[^>]+\/assets\/home-research\.css/);
 });
 
 test('Every colored journal badge keeps readable text and its matching firework palette', () => {

@@ -4,21 +4,15 @@ title: News
 description: Research updates in mobility, trajectory prediction, energy forecasting, and selected academic milestones.
 body_class: page-news
 page_effects: true
+mobility_design: true
 ---
 <style>
-    .news-page{display:grid;gap:1.5rem}
-    .news-page > .page-lead{grid-template-columns:minmax(0,1fr);border-bottom:0;padding-bottom:0}
-    .news-featured{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;padding:1rem 0;border-block:1px solid var(--border-soft);background:transparent}
-    .news-featured article{display:grid;gap:.4rem;align-content:start;min-width:0}
-    .news-featured .eyebrow{font-size:.9375rem;line-height:1.5;letter-spacing:0}
-    .news-featured .eyebrow:before{display:none}
-    .news-featured h3{margin:0;font-family:var(--font-body);font-size:1.0625rem;font-weight:600;line-height:1.5;text-wrap:pretty}
-    .news-featured h3 a{display:block;min-height:44px;color:var(--accent);text-decoration:underline;text-decoration-color:rgba(16,58,99,.25);text-underline-offset:.2em}
-    .news-featured h3 a:hover{color:var(--accent-2);text-decoration-color:currentColor}
-    .news-filter{display:flex;flex-wrap:wrap;gap:.5rem;padding:.25rem 0}
-    .news-filter button{min-height:44px;padding:.6rem .9rem;border:0;border-radius:8px;background:#edf2f7;box-shadow:none;color:var(--text-body);font-size:.9375rem;font-weight:700}
+    .news-page{display:grid;gap:clamp(1.6rem,4vw,3.25rem)}
+    .news-controls{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem;padding-bottom:1rem;border-bottom:1px solid var(--border-soft)}
+    .news-filter{display:flex;flex-wrap:wrap;gap:.25rem clamp(.8rem,2.2vw,1.5rem)}
+    .news-filter button{min-height:44px;padding:.45rem 0;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;box-shadow:none;color:var(--text-body);font-size:.9375rem;font-weight:700}
     .news-filter button:before{display:none}
-    .news-filter button:hover,.news-filter button.is-active{background:#103a63;color:#fff;box-shadow:none;transform:none}
+    .news-filter button:hover,.news-filter button.is-active{border-bottom-color:var(--mobility-blue);background:transparent;color:var(--accent);box-shadow:none;transform:none}
     .news-filter button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
     .news-badge-burst{position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:60}
     .news-badge-spark{position:absolute;left:0;top:0;width:var(--spark-size,6px);height:var(--spark-size,6px);margin-left:calc(var(--spark-size,6px) / -2);margin-top:calc(var(--spark-size,6px) / -2);border-radius:999px;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.95),var(--spark-color,#fff067) 42%,rgba(255,255,255,0) 76%);box-shadow:0 0 10px var(--spark-color,#fff067);transform:translate3d(0,0,0) rotate(var(--spark-rotate,0deg)) scale(.45);opacity:0;animation:newsBadgeSparkBurst .74s cubic-bezier(.16,.84,.28,1) forwards}
@@ -27,21 +21,19 @@ page_effects: true
       20%{opacity:1}
       100%{opacity:0;transform:translate3d(var(--dx),var(--dy),0) rotate(calc(var(--spark-rotate,0deg) + 32deg)) scale(1)}
     }
-    body.page-news .news-jump.page-index{flex-wrap:wrap;gap:.5rem 1rem;margin:0;padding:.5rem 0;background:#f7f8fa}
+    body.page-news .news-jump.page-index{position:static;flex-wrap:wrap;gap:.25rem 1rem;margin:0;padding:0;border:0;background:transparent;box-shadow:none}
     body.page-news .news-jump.page-index a{min-height:44px;padding:.4rem 0;font-size:.9375rem}
-    .news-year{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:1.5rem;align-items:start;scroll-margin-top:var(--section-anchor-offset)}
-    .news-year + .news-year{padding-top:1.5rem;border-top:1px solid var(--border-soft)}
+    .news-year{display:grid;grid-template-columns:minmax(7.75rem,18%) minmax(0,1fr);gap:clamp(1.25rem,5vw,4rem);align-items:start;scroll-margin-top:var(--section-anchor-offset)}
+    .news-year + .news-year{padding-top:clamp(1.5rem,4vw,3.25rem);border-top:1px solid var(--border-soft)}
     .news-year-head{position:sticky;top:calc(var(--section-anchor-offset) + .5rem)}
-    .news-year-head span{display:block;color:var(--text-soft);font-size:.9375rem;font-weight:600;line-height:1.5}
-    .news-year-head h2{margin:.25rem 0 0;font-size:2rem;line-height:1.2}
-    .news-timeline{--news-axis:.375rem;--news-indent:1.5rem;--news-dot:.625rem;position:relative;display:grid;gap:1.5rem;min-width:0;padding-left:var(--news-indent)}
-    .news-timeline:before{content:"";position:absolute;left:var(--news-axis);top:.5rem;bottom:.5rem;width:1px;background:rgba(57,115,167,.25)}
-    body.page-news .timeline-item{--news-item-top:0rem;position:relative;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+    .news-year-head h2{margin:0;color:var(--accent);font-size:clamp(2.15rem,4.5vw,3.25rem);font-weight:800;line-height:1.1;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+    .news-timeline{--news-axis:.375rem;--news-indent:clamp(1.35rem,3vw,2.25rem);--news-dot:.5rem;position:relative;display:grid;gap:clamp(1.35rem,3vw,2.4rem);min-width:0;padding-left:var(--news-indent)}
+    .news-timeline:before{content:"";position:absolute;left:var(--news-axis);top:.5rem;bottom:.5rem;width:1px;background:var(--border-soft)}
+    body.page-news .timeline-item{position:relative;min-width:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;scroll-margin-top:var(--section-anchor-offset)}
     body.page-news .timeline-item:hover{transform:none;box-shadow:none;border-color:var(--border-soft)}
     .news-page .timeline-item:before{display:none}
-    .news-page .timeline-item:after{content:"";position:absolute;left:calc(var(--news-axis) - var(--news-indent) - var(--news-dot) / 2 + .5px);top:calc(var(--news-item-top) + .55rem);width:var(--news-dot);height:var(--news-dot);border-radius:50%;background:#3973a7;box-shadow:0 0 0 4px #f7f8fa}
-    .news-page .timeline-item:not([hidden]) ~ .timeline-item:not([hidden]){--news-item-top:1.5rem;padding-top:var(--news-item-top);border-top:1px solid var(--border-soft)}
-    .news-page .timeline-item h3{margin:0 0 .6rem;font-size:clamp(1.25rem,1.8vw,1.5rem);line-height:1.4;text-wrap:pretty;overflow-wrap:anywhere}
+    .news-page .timeline-item:after{content:"";position:absolute;left:calc(var(--news-axis) - var(--news-indent) - var(--news-dot) / 2 + .5px);top:.55rem;width:var(--news-dot);height:var(--news-dot);border-radius:50%;background:var(--mobility-blue);box-shadow:0 0 0 4px var(--bg-page)}
+    .news-page .timeline-item h3{margin:0 0 .6rem;font-size:clamp(1.25rem,2.3vw,1.65rem);font-weight:800;letter-spacing:-.025em;line-height:1.3;text-wrap:pretty;overflow-wrap:anywhere}
     .news-page .timeline-item p{margin:.65rem 0 0;max-width:68ch;color:var(--text-body);font-size:1.0625rem;line-height:1.65;overflow-wrap:anywhere}
     .news-meta-row{display:flex;flex-wrap:wrap;gap:.5rem .75rem;align-items:center}
     .news-date{color:var(--text-soft);font-size:.9375rem;line-height:1.5}
@@ -50,30 +42,17 @@ page_effects: true
     .news-badge.award:hover,.news-badge.award:focus-visible{transform:translateY(-1px)}
     .news-badge.award:focus-visible{outline:2px solid currentColor;outline-offset:3px}
     @media(pointer:coarse){button.news-badge{min-height:44px}}
-    .news-badge.conference{background:#eaf0f6}
-    .news-badge.journal{background:#eaf0f6}
+    .news-badge.conference,.news-badge.journal,.news-badge.academic{background:var(--mobility-paper)}
     .news-badge.award{background:#edf1f5}
     .news-badge.project{background:#eef1f4}
-    .news-badge.academic{background:#eaf0f6}
     .news-page .button-row{margin-top:.8rem}
     .news-page .button-row .btn-soft{min-height:44px;font-size:.9375rem;box-shadow:none}
     .news-empty{padding:1rem 0;border-top:1px solid var(--border-soft);color:var(--text-soft)}
     @media (max-width:980px){
-      .news-featured{gap:1rem}
       .news-year{grid-template-columns:minmax(0,1fr);gap:1rem}
       .news-year-head{position:static}
-      body.page-news .news-jump.page-index{position:static;top:auto;z-index:auto}
     }
     @media (max-width:640px){
-      .news-page{gap:1rem}
-      .news-featured{grid-template-columns:minmax(0,1fr);padding:.25rem 0;gap:0}
-      .news-featured article{grid-template-columns:5.25rem minmax(0,1fr);gap:.75rem;align-items:center;padding:.4rem 0}
-      .news-featured article + article{border-top:1px solid var(--border-soft)}
-      .news-featured .eyebrow{margin:0;font-size:.8125rem}
-      .news-featured h3{font-size:1rem;line-height:1.4}
-      .news-featured h3 a{display:flex;align-items:center}
-      .news-year-head span{display:none}
-      .news-year-head h2{margin:0;font-size:1.65rem}
       .news-timeline{--news-indent:1.25rem}
       .news-page .button-row .btn-soft{width:100%;justify-content:center}
       body.page-news .news-jump.page-index:after{display:none}
@@ -81,48 +60,33 @@ page_effects: true
   </style>
 
 <div class="news-page" data-news-root>
-        <section class="page-lead">
+        <section class="page-lead mobility-archive-lead" aria-labelledby="news-title">
           <div class="page-lead-copy">
-            <h1>News</h1>
+            <h1 id="news-title">News</h1>
             <p>Research updates and academic milestones.</p>
           </div>
         </section>
 
-        <section class="news-featured" aria-label="Featured updates">
-          <article>
-            <div class="eyebrow">Oct. 2026</div>
-            <h3><a href="?news=conference#news-its-congress-2026">ITS World Congress 2026</a></h3>
-          </article>
-          <article>
-            <div class="eyebrow">Oct. 2026</div>
-            <h3><a href="?news=journal#news-tits-publication-2026">IEEE T-ITS publication</a></h3>
-          </article>
-          <article>
-            <div class="eyebrow">Mar. 2025</div>
-            <h3><a href="?news=academic#news-hanyang-masters-2025">Started M.S. at Hanyang University</a></h3>
-          </article>
-        </section>
-
-        <section class="news-filter" aria-label="Filter news by type">
-          <button type="button" class="is-active" data-news-filter="all" aria-pressed="true">All</button>
-          <button type="button" data-news-filter="journal" aria-pressed="false">Journals</button>
-          <button type="button" data-news-filter="conference" aria-pressed="false">Conferences</button>
-          <button type="button" data-news-filter="project" aria-pressed="false">Projects</button>
-          <button type="button" data-news-filter="award" aria-pressed="false">Awards</button>
-          <button type="button" data-news-filter="academic" aria-pressed="false">Academic</button>
-        </section>
-
-        <nav class="news-jump page-index" aria-label="Jump to year">
-          <a href="#news-2026">2026</a>
-          <a href="#news-2025">2025</a>
-          <a href="#news-2024">2024</a>
-          <a href="#news-2023">2023</a>
-          <a href="#news-2021">2021</a>
-        </nav>
+        <div class="news-controls">
+          <section class="news-filter" aria-label="Filter news by type">
+            <button type="button" class="is-active" data-news-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-news-filter="journal" aria-pressed="false">Journals</button>
+            <button type="button" data-news-filter="conference" aria-pressed="false">Conferences</button>
+            <button type="button" data-news-filter="project" aria-pressed="false">Projects</button>
+            <button type="button" data-news-filter="award" aria-pressed="false">Awards</button>
+            <button type="button" data-news-filter="academic" aria-pressed="false">Academic</button>
+          </section>
+          <nav class="news-jump page-index" aria-label="Jump to year">
+            <a href="#news-2026">2026</a>
+            <a href="#news-2025">2025</a>
+            <a href="#news-2024">2024</a>
+            <a href="#news-2023">2023</a>
+            <a href="#news-2021">2021</a>
+          </nav>
+        </div>
 
         <section class="news-year" id="news-2026" data-news-year>
           <div class="news-year-head">
-            <span>Year</span>
             <h2>2026</h2>
           </div>
           <div class="news-timeline">
@@ -163,7 +127,6 @@ page_effects: true
 
         <section class="news-year" id="news-2025" data-news-year>
           <div class="news-year-head">
-            <span>Year</span>
             <h2>2025</h2>
           </div>
           <div class="news-timeline">
@@ -213,7 +176,6 @@ page_effects: true
 
         <section class="news-year" id="news-2024" data-news-year>
           <div class="news-year-head">
-            <span>Year</span>
             <h2>2024</h2>
           </div>
           <div class="news-timeline">
@@ -284,7 +246,6 @@ page_effects: true
 
         <section class="news-year" id="news-2023" data-news-year>
           <div class="news-year-head">
-            <span>Year</span>
             <h2>2023</h2>
           </div>
           <div class="news-timeline">
@@ -304,7 +265,6 @@ page_effects: true
 
         <section class="news-year" id="news-2021" data-news-year>
           <div class="news-year-head">
-            <span>Year</span>
             <h2>2021</h2>
           </div>
           <div class="news-timeline">

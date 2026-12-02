@@ -46,6 +46,10 @@ nav:
     link: "/news/"
 
 exclude:
+  # Repository tooling and local diagnostic output are not website assets.
+  - tools/
+  - output/
+  - work_tool_audit/
   - .private/
   - tools/site_analytics.py
   - _tests/

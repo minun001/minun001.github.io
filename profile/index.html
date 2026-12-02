@@ -3,13 +3,16 @@ layout: default
 title: Profile
 description: Profile of Hyunsik Min's work in mobility systems, trajectory prediction, safety-aware AI, and related forecasting applications.
 body_class: page-profile
+mobility_design: true
 research_visuals: true
 page_effects: true
 ---
 <style>
   .about-page {
+    --profile-navy: var(--mobility-navy, #080f1c);
+    --profile-blue: var(--mobility-blue, #2563eb);
     display: grid;
-    gap: 2rem;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
     font-size: 1rem;
     line-height: 1.7;
   }
@@ -17,27 +20,39 @@ page_effects: true
   .about-page .photo-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
-    gap: clamp(2rem, 4vw, 3.5rem);
-    align-items: center;
-    padding-block: 1rem 1.5rem;
+    grid-template-areas: "copy portrait" "contact portrait";
+    gap: 1.25rem clamp(2rem, 6vw, 5rem);
+    align-items: start;
+    padding-block: clamp(.85rem, 3vw, 2.6rem) clamp(1.25rem, 4vw, 2.75rem);
   }
 
-  .about-hero-copy { min-width: 0; }
-  .about-name {
-    margin: 0 0 .6rem;
-    font-family: var(--font-display);
-    font-size: var(--heading-page-size);
-    font-weight: 500;
-    line-height: 1.06;
+  .about-hero-copy { grid-area: copy; min-width: 0; }
+  .profile-contact { grid-area: contact; min-width: 0; }
+  .about-page .about-name {
+    margin: 0 0 .65rem;
+    color: var(--profile-navy);
+    font-family: var(--font-body);
+    font-size: clamp(2.75rem, 5.8vw, 5rem);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -.06em;
     text-wrap: balance;
   }
-  .profile-role { margin: 0 0 1.3rem; color: var(--text-soft); }
+  .profile-identity {
+    margin: 0 0 1.25rem;
+    color: var(--profile-blue);
+    font-size: clamp(1.125rem, 2vw, 1.4rem);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .profile-role { display: grid; gap: .15rem; margin: 0 0 1.35rem; color: var(--text-soft); line-height: 1.5; }
+  .profile-role strong { color: var(--profile-navy); }
   .about-page .hero-intro {
     max-width: 54ch;
     margin: 0;
     color: var(--text-body);
     font-size: var(--lead-size);
-    line-height: 1.75;
+    line-height: 1.65;
   }
   .profile-related { max-width: 60ch; margin: .85rem 0 0; color: var(--text-soft); }
 
@@ -45,18 +60,13 @@ page_effects: true
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1rem 1.5rem;
-    margin: 1.5rem 0 0;
+    margin: 0;
     padding-top: 1.2rem;
     border-top: 1px solid var(--border-soft);
   }
   .about-meta > div { min-width: 0; }
-  .about-meta > div:first-child { grid-column: 1 / -1; }
   .about-meta dt { margin-bottom: .25rem; color: var(--text-soft); font-size: .875rem; }
-  .about-meta dd { margin: 0; color: var(--text-title); overflow-wrap: anywhere; }
-  .about-meta > div:not(:first-child) dd { display: flex; align-items: center; min-height: 44px; }
-  .about-page .affiliation-badge { display: grid; gap: .15rem; padding: 0; border: 0; line-height: 1.55; }
-  .about-page .affiliation-badge__school { font-weight: 700; }
-  .about-page .affiliation-badge__dept { font-size: 1rem; font-weight: 400; letter-spacing: 0; }
+  .about-meta dd { display: flex; align-items: center; min-height: 44px; margin: 0; color: var(--text-title); overflow-wrap: anywhere; }
   .about-email-copy {
     display: inline-flex;
     align-items: center;
@@ -78,7 +88,7 @@ page_effects: true
   .about-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; }
   .about-actions a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
 
-  .about-page .photo-card { width: 100%; margin: 0; overflow: hidden; border: 0; border-radius: 6px; background: var(--bg-muted); box-shadow: none; }
+  .about-page .photo-card { grid-area: portrait; width: 100%; margin: 0; overflow: hidden; border: 0; border-radius: 6px; background: var(--bg-muted); box-shadow: none; }
   .about-page .photo-card::after { display: none; }
   .about-page .photo-card picture { display: block; aspect-ratio: 5 / 4; }
   /* Keep the new portrait's face in view within the existing landscape frame. */
@@ -99,7 +109,7 @@ page_effects: true
   .page-profile .about-page .about-jump::after { display: none; }
   .about-jump-label-short { display: none; }
 
-  .profile-sections { display: grid; gap: var(--section-space); }
+  .profile-sections { display: grid; gap: var(--mobility-space, var(--section-space)); }
   .profile-section {
     display: grid;
     grid-template-columns: 220px minmax(0, 1fr);
@@ -110,9 +120,9 @@ page_effects: true
   }
   .profile-section-heading,
   .profile-section-content { min-width: 0; }
-  .profile-section-heading .eyebrow { margin-bottom: .65rem; color: var(--text-soft); font-size: .875rem; font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .profile-section-heading .eyebrow { margin-bottom: .65rem; color: var(--profile-blue); font-size: var(--mobility-kicker, .8125rem); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
   .profile-section-heading .eyebrow::before { display: none; }
-  .profile-section-heading h2 { font-size: var(--heading-section-size); font-weight: 500; line-height: 1.16; text-wrap: balance; }
+  .profile-section-heading h2 { color: var(--profile-navy); font-family: var(--font-body); font-size: var(--heading-section-size); font-weight: 800; line-height: 1.16; letter-spacing: -.045em; text-wrap: balance; }
   .about-interest-grid,
   .about-project-grid,
   .profile-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2rem; align-items: start; }
@@ -126,12 +136,45 @@ page_effects: true
   .about-page .about-interest p,
   .about-page .about-entry p,
   .about-page .about-project p { max-width: 64ch; margin: 0; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
-  .about-stack { display: grid; gap: 1.5rem; }
-  .about-page .about-entry + .about-entry { padding-top: 1.5rem; border-top: 1px solid var(--border-soft); }
+  .profile-timeline {
+    --profile-track-inset: 1.25rem;
+    display: grid;
+    gap: clamp(1.5rem, 3vw, 2.25rem);
+    margin: 0;
+    padding: 0;
+    padding-inline-start: var(--profile-track-inset);
+    border-inline-start: 1px solid var(--border-strong);
+    list-style: none;
+  }
+  .profile-timeline .about-entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 10.25rem minmax(0, 1fr);
+    column-gap: clamp(.75rem, 2vw, 1.5rem);
+  }
+  .profile-timeline .about-entry::before {
+    content: "";
+    position: absolute;
+    inset-block-start: .47rem;
+    inset-inline-start: calc(-1 * var(--profile-track-inset) - .3125rem);
+    width: .5625rem;
+    height: .5625rem;
+    border-radius: 50%;
+    background: var(--profile-blue);
+  }
+  /* Emphasize dates visually without separating each title from its details in reading order. */
+  .profile-timeline .about-entry > * { grid-column: -2 / -1; }
   .about-page .about-entry p + p,
   .about-page .about-project p + p { margin-top: .4rem; }
   .about-page .education-card__meta { display: block; margin-bottom: .5rem; color: var(--text-soft); font-size: .875rem; font-weight: 600; letter-spacing: 0; line-height: 1.5; }
-  .about-page .about-entry-date { margin-bottom: .6rem; color: var(--text-soft); }
+  .about-page .profile-timeline .about-entry-date {
+    grid-area: 1 / 1;
+    margin: 0 0 .35rem;
+    color: var(--profile-blue);
+    font-size: .875rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
   .about-entry-date em,
   .about-project-meta em { font-style: normal; }
   .about-mini-note,
@@ -156,7 +199,7 @@ page_effects: true
   .profile-more { margin-top: 1.25rem; }
   .profile-research-summary { display: grid; gap: .85rem; margin: 0 0 1rem; padding: 0; list-style: none; }
   .profile-research-summary strong { display: block; color: var(--text-title); }
-  .profile-research-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+  .profile-research-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--profile-blue); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .profile-more > summary { width: fit-content; min-height: 44px; padding: .65rem 0; color: var(--accent); font-weight: 600; cursor: pointer; }
   .profile-more > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .profile-more[open] > summary { margin-bottom: .75rem; }
@@ -175,14 +218,14 @@ page_effects: true
     .profile-section-heading h2 { max-width: 30ch; }
   }
   @media (max-width: 900px) {
-    .about-page .photo-layout { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-top: .5rem; }
+    .about-page .photo-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "portrait" "contact"; gap: 1.35rem; }
     .about-page .photo-card { max-width: 30rem; }
     .page-profile .about-page .about-jump { position: relative; top: auto; }
     .profile-section { scroll-margin-top: calc(var(--header-height) + 1rem); }
   }
   @media (max-width: 640px) {
     .about-page { gap: 1.5rem; }
-    .about-name { font-size: clamp(2.25rem, 10vw, 3rem); }
+    .about-page .about-name { font-size: clamp(2.25rem, 10vw, 3rem); }
     .about-meta,
     .about-interest-grid,
     .about-project-grid,
@@ -194,9 +237,10 @@ page_effects: true
     .page-profile .about-page .about-jump a { justify-content: center; min-width: 0; padding-inline: .1rem; font-size: .9375rem; white-space: normal; text-align: center; }
     .about-jump-label-full { display: none; }
     .about-jump-label-short { display: inline; }
-    .profile-sections { gap: 2.25rem; }
+    .profile-sections { gap: var(--mobility-space, 2.25rem); }
     .profile-section { padding-top: 1.5rem; gap: 1.25rem; }
     .profile-section-heading h2 { font-size: 1.8rem; }
+    .profile-timeline .about-entry { grid-template-columns: minmax(0, 1fr); }
   }
 </style>
 
@@ -205,23 +249,27 @@ page_effects: true
           <div class="about-hero-copy">
             <div>
               <h1 class="about-name" id="profile-name">Hyunsik Min</h1>
-              <p class="profile-role">Master's student at Hanyang University</p>
-              <p class="hero-intro">I research vehicle trajectory prediction, vehicle interactions, and CCTV-based traffic accident analysis.</p>
+              <p class="profile-identity">AI for Intelligent Mobility</p>
+              <p class="profile-role">
+                <strong>M.S. Student</strong>
+                <span>Hanyang University</span>
+                <span>Department of Transportation and Logistics Engineering</span>
+              </p>
+              <p class="hero-intro">My research focuses on AI for autonomous driving and intelligent mobility, including vehicle trajectory prediction, traffic scene understanding, and Vision&ndash;Language&ndash;Action models.</p>
               <p class="profile-related">First-author research in <a href="{{ '/publications/' | relative_url }}#publication-5nxA0vEk-isC">IEEE T-ITS</a>, with related work in solar forecasting and legal AI.</p>
             </div>
+          </div>
+          <figure class="photo-card">
+            <picture>
+              <source type="image/webp" srcset="{{ '/assets/img/bio-HyunsikMin_profile-480.webp' | relative_url }} 480w, {{ '/assets/img/bio-HyunsikMin_profile-880.webp' | relative_url }} 880w" sizes="(max-width: 520px) calc(100vw - 36px), (max-width: 900px) 480px, 420px">
+              <img class="about-portrait" src="{{ '/assets/img/bio-HyunsikMin_profile.png' | relative_url }}" alt="Hyunsik Min portrait" width="1103" height="1426" loading="eager" fetchpriority="high" decoding="async">
+            </picture>
+          </figure>
+          <div class="profile-contact">
             <dl class="about-meta">
               <div>
-                <dt>Affiliation</dt>
-                <dd>
-                  <span class="affiliation-badge">
-                    <span class="affiliation-badge__school">Hanyang University</span>
-                    <span class="affiliation-badge__dept">Department of Transportation and Logistics Engineering</span>
-                  </span>
-                </dd>
-              </div>
-              <div>
                 <dt>Email</dt>
-                <dd><button class="about-email-copy" type="button" aria-label="Copy email address" data-copy-email="minun001@hanyang.ac.kr" data-copy-label="minun001@hanyang.ac.kr"><span data-copy-text>minun001@hanyang.ac.kr</span></button></dd>
+                <dd><button class="about-email-copy" type="button" aria-label="Copy email address" data-copy-email="minun001@hanyang.ac.kr" data-copy-label="minun001@hanyang.ac.kr"><span data-copy-text>minun001@hanyang.ac.kr</span></button><noscript><a href="mailto:{{ site.email | escape }}">{{ site.email | escape }}</a></noscript></dd>
               </div>
               <div>
                 <dt>Location</dt>
@@ -235,11 +283,6 @@ page_effects: true
               {% include page-signature.html kind='sail' label='Play a short sailing animation' %}
             </div>
           </div>
-          <figure class="photo-card">
-            <picture>
-              <img class="about-portrait" src="{{ '/assets/img/bio-HyunsikMin_profile.png' | relative_url }}" alt="Hyunsik Min portrait" width="1103" height="1426" loading="eager" fetchpriority="high" decoding="async">
-            </picture>
-          </figure>
         </section>
 
         <nav class="about-jump page-index" aria-label="Jump to profile section">
@@ -254,6 +297,7 @@ page_effects: true
         <div class="profile-sections">
           <section class="profile-section" id="profile-research" aria-labelledby="profile-research-title">
             <header class="profile-section-heading">
+              <div class="eyebrow">Research</div>
               <h2 id="profile-research-title">Research directions</h2>
             </header>
             <div class="profile-section-content">
@@ -263,7 +307,7 @@ page_effects: true
                 <li><strong>{{ direction.title | escape }}</strong>{{ direction.summary | escape }}</li>
                 {% endfor %}
               </ul>
-              <a class="profile-research-link" href="{{ '/research/' | relative_url }}">Explore research and demos &#8594;</a>
+              <a class="profile-research-link" href="{{ '/research/' | relative_url }}">Explore research directions &#8594;</a>
               <details class="profile-more">
                 <summary>Related research: energy forecasting and legal AI</summary>
                 {% assign related_directions = site.data.research_directions | where: 'group', 'related' %}
@@ -281,24 +325,24 @@ page_effects: true
               <div class="eyebrow">Education</div>
               <h2 id="profile-education-title">Academic background</h2>
             </header>
-            <div class="profile-section-content about-stack">
-              <div class="about-entry education-card">
+            <ol class="profile-section-content profile-timeline" role="list">
+              <li class="about-entry education-card">
                 <div class="education-card__meta">Graduate study</div>
                 <h3>M.S. in Transportation and Logistics Engineering</h3>
                 <p>Hanyang University, Department of Transportation and Logistics Engineering, Seoul, Republic of Korea</p>
                 <p class="about-entry-date"><em>Mar. 2025 - Present</em></p>
                 <p>Advisor: <strong>Byeongjoon Noh</strong></p>
                 <p class="about-mini-note">GPA: 4.42 / 4.5</p>
-              </div>
-              <div class="about-entry">
+              </li>
+              <li class="about-entry">
                 <h3>B.Eng. in AI and Big Data</h3>
                 <p>Soonchunhyang University, Department of AI and Big Data, Asan, Korea</p>
                 <p class="about-entry-date"><em>Mar. 2021 - Feb. 2025</em></p>
                 <p>Advisor: <strong>Byeongjoon Noh</strong></p>
                 <p class="about-mini-note">Thesis: <strong>Temporal Graph Pattern Attention-based Vehicle Trajectory Prediction System: Toward Real-time Road Driving Information</strong></p>
                 <p class="about-mini-note">GPA: 3.88 / 4.5</p>
-              </div>
-            </div>
+              </li>
+            </ol>
           </section>
 
           <section class="profile-section" id="profile-experience" aria-labelledby="profile-experience-title">
@@ -306,20 +350,20 @@ page_effects: true
               <div class="eyebrow">Experience</div>
               <h2 id="profile-experience-title">Research experience</h2>
             </header>
-            <div class="profile-section-content about-stack">
-              <div class="about-entry">
+            <ol class="profile-section-content profile-timeline" role="list">
+              <li class="about-entry">
                 <h3>Graduate Researcher, VITA</h3>
                 <p>Vision Intelligence for Transportation AI Lab, Hanyang University</p>
                 <p class="about-entry-date"><em>Current</em></p>
                 <p>Vehicle prediction and CCTV-based traffic understanding; exploring VLMs and VLAs for driving decision support.</p>
-              </div>
-              <div class="about-entry">
+              </li>
+              <li class="about-entry">
                 <h3>Undergraduate Researcher, SAIL</h3>
                 <p>Smart Autonomous and Infrastructure Lab, Soonchunhyang University</p>
                 <p class="about-entry-date"><em>Jul. 2023 - Feb. 2025</em></p>
                 <p>Vehicle trajectory prediction, traffic-case NLP, and photovoltaic forecasting, including an undergraduate thesis on temporal graph pattern attention.</p>
-              </div>
-            </div>
+              </li>
+            </ol>
           </section>
 
           <section class="profile-section" id="profile-projects" aria-labelledby="profile-projects-title">

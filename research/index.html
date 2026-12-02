@@ -1,76 +1,110 @@
 ---
 layout: default
 title: Research
-description: Vehicle prediction, traffic understanding, and scene-to-action reasoning by Hyunsik Min.
+description: Research in vehicle trajectory prediction, traffic scene understanding, and Vision-Language-Action for intelligent mobility.
 body_class: page-research
-research_visuals: true
+mobility_design: true
+research_gallery: true
 page_effects: true
 ---
-<style>
-  .research-chapter { display: grid; gap: var(--section-space); }
-  .research-chapter h1 { margin: 0 0 .65rem; font-size: var(--heading-page-size); line-height: 1.12; }
-  .research-chapter-lead p { max-width: 58ch; margin: 0; font-size: 1.125rem; }
-  .research-chapter-index { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; border-bottom: 1px solid var(--border-soft); }
-  .research-chapter-index a, .research-chapter-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
-  .research-chapter-section { min-width: 0; scroll-margin-top: calc(var(--header-height) + 1rem); }
-  .research-chapter-section > header { margin-bottom: 1.25rem; }
-  .research-chapter-section h2 { margin: 0; font-size: var(--heading-section-size); line-height: 1.25; }
-  .research-chapter-section header p { margin: .5rem 0 0; }
-  .page-research .research-topic-copy h3 { font-family: var(--font-body); font-size: 1.125rem; font-weight: 700; line-height: 1.45; }
-  .research-project { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 2rem; align-items: center; padding-block: 1.5rem; border-block: 1px solid var(--border-soft); }
-  .research-project-figure { display: grid; gap: .5rem; min-width: 0; }
-  .research-project-figure img { width: 100%; height: 260px; padding: .5rem; object-fit: contain; background: #fff; }
-  .research-project-figure > span { display: flex; align-items: center; gap: .4rem; min-height: 44px; color: var(--text-soft); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; }
-  .research-project-copy { min-width: 0; }
-  .research-project-copy h3 { margin: .35rem 0 .85rem; font-family: var(--font-body); font-size: 1.35rem; font-weight: 700; line-height: 1.4; }
-  .research-project-area { margin: 0; color: var(--text-soft); font-size: .875rem; }
-  .research-project-method { display: grid; gap: .85rem; margin: 0 0 1rem; }
-  .research-project-method dt { color: var(--text-title); font-weight: 700; }
-  .research-project-method dd { margin: .2rem 0 0; }
-  .research-project-source, .research-project-status { margin: .3rem 0; color: var(--text-soft); font-size: .875rem; overflow-wrap: anywhere; }
-  .research-related { margin-top: 1.5rem; }
-  .research-related > summary { width: fit-content; min-height: 44px; padding: .65rem 0; color: var(--accent); font-weight: 700; cursor: pointer; }
-  .research-related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 1rem; }
-  .research-project--compact { display: block; border-top: none; padding-top: 0; }
-  .research-project--compact .research-project-figure img { height: 220px; }
-  .research-chapter a:focus-visible, .research-related > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
-  @media (max-width: 980px) { .page-research .research-topic-grid { grid-template-columns: 1fr; } .page-research .research-topic-card { grid-template-columns: 11rem minmax(0, 1fr); gap: 1.25rem; align-items: center; } .page-research .research-topic-art { height: 150px; } .research-project { grid-template-columns: 1fr; gap: 1.25rem; } }
-  @media (max-width: 640px) { .research-chapter { gap: 1.75rem; } .research-chapter-lead p { font-size: 1rem; } .page-research .research-topic-card { grid-template-columns: 6rem minmax(0, 1fr); gap: .75rem; } .page-research .research-topic-art { height: 100px; padding: 0; } .page-research .research-topic-copy { grid-template-columns: 1fr; gap: .35rem; padding: .5rem 0; } .page-research .research-topic-copy p,.page-research .research-topic-status { grid-column: 1; } .page-research .research-topic-number { display: none; } .research-project-figure img { height: 200px; } .research-related-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
-</style>
-<div class="research-chapter">
-  <header class="research-chapter-lead">
-    <h1>Research</h1>
-    <p>Vehicle prediction, traffic understanding, and scene-to-action reasoning.</p>
+{% assign directions = site.data.research_directions | where: 'group', 'primary' %}
+{% assign trajectory = directions | where: 'id', 'vehicle-behavior' | first %}
+{% assign traffic = directions | where: 'id', 'traffic-scenes' | first %}
+{% assign action = directions | where: 'id', 'vision-language-action' | first %}
+{% assign primary_projects = site.data.research_projects | where: 'group', 'primary' %}
+{% assign related_projects = site.data.research_projects | where: 'group', 'related' %}
+<div class="mobility-research">
+  <header class="mobility-research-lead">
+    <div class="mobility-shell">
+      <p class="mobility-kicker">Research</p>
+      <h1>Research in motion.</h1>
+      <p>How can AI understand the road, predict what happens next, and inform a driving decision?</p>
+    </div>
   </header>
 
-  <nav class="research-chapter-index" aria-label="Jump to research section">
-    <a href="#research-directions">Directions</a>
-    <a href="#research-work">Selected work</a>
-  </nav>
+  <div class="mobility-shell mobility-research-navigation">
+    <nav class="mobility-index-nav" aria-label="Jump to research section">
+      <a href="#research-directions">Directions</a>
+      <a href="#research-work">Selected work</a>
+      <a href="#traffic-scenes">Traffic scenes</a>
+      <a href="#vision-language-action">Vision-Language-Action</a>
+      <a href="#related-research">Related research</a>
+      <a href="#research-gallery">Gallery</a>
+    </nav>
+    {% include page-signature.html kind='graph' label='Play a research connection animation' %}
+  </div>
 
-  <section class="research-chapter-section" id="research-directions" aria-labelledby="research-directions-title">
-    <header class="signature-heading"><h2 id="research-directions-title">Research directions</h2>{% include page-signature.html kind='graph' label='Play a research connection animation' %}</header>
-    {% include research-direction-cards.html group='primary' id_prefix='research' sizes='(max-width: 640px) 96px, (max-width: 980px) 176px, 370px' %}
-  </section>
-
-  <section class="research-chapter-section" id="research-work" aria-labelledby="research-work-title">
-    <header><h2 id="research-work-title">Selected work</h2></header>
-    {% assign primary_projects = site.data.research_projects | where: 'group', 'primary' %}
-    {% for project in primary_projects %}
-      {% include research-project-card.html project=project %}
-    {% endfor %}
-    <details class="research-related">
-      <summary>Related work: energy forecasting and legal AI</summary>
-      <div class="research-related-grid">
-        {% assign related_projects = site.data.research_projects | where: 'group', 'related' %}
-        {% for project in related_projects %}
-          {% include research-project-card.html project=project compact=true %}
-        {% endfor %}
+  <div id="research-directions">
+    <section class="mobility-shell mobility-chapter" id="vehicle-behavior" aria-labelledby="prediction-title">
+      <div class="mobility-chapter-split">
+        <div class="mobility-chapter-copy">
+          <p class="mobility-kicker">01 / Vehicle trajectory prediction</p>
+          <h2 id="prediction-title">Predicting vehicle behavior.</h2>
+          <p class="mobility-chapter-question">{{ trajectory.question | escape }}</p>
+          <p>I model how surrounding vehicles move and interact over time. Temporal graph modeling connects those observations to future trajectories for anticipatory driving.</p>
+          <a class="mobility-text-link" href="#research-work">Explore the published method</a>
+        </div>
+        {% include research-chapter-art.html direction=trajectory sizes='(max-width: 860px) calc(100vw - 36px), 56vw' %}
       </div>
-    </details>
+      <section class="mobility-published-work" id="research-work" aria-labelledby="research-work-title">
+        <p class="mobility-kicker">Published research</p>
+        <h3 id="research-work-title">Temporal graph cross-attention</h3>
+        {% for project in primary_projects %}
+          {% include research-project-card.html project=project %}
+        {% endfor %}
+      </section>
+    </section>
+
+    <section class="mobility-chapter mobility-chapter--traffic" id="traffic-scenes" aria-labelledby="traffic-title">
+      <div class="mobility-shell">
+        <header>
+          <p class="mobility-kicker">02 / Traffic scene understanding</p>
+          <h2 id="traffic-title">Understanding complex traffic scenes.</h2>
+        </header>
+        {% include research-chapter-art.html direction=traffic sizes='(max-width: 1160px) calc(100vw - 36px), 1260px' %}
+        <div class="mobility-chapter-note">
+          <p class="mobility-chapter-question">{{ traffic.question | escape }}</p>
+          <p>I study how computer vision and temporal context can help interpret vehicles, pedestrians, and their interactions in CCTV footage, with the aim of supporting traffic incident analysis.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mobility-chapter mobility-chapter--vla" id="vision-language-action" aria-labelledby="vla-title">
+      <div class="mobility-shell mobility-chapter-split">
+        <div class="mobility-chapter-copy">
+          <p class="mobility-kicker">03 / Exploratory research</p>
+          <h2 id="vla-title">Connecting vision, language, and action.</h2>
+          <p class="mobility-chapter-question">{{ action.question | escape }}</p>
+          <p>I explore how vision-language models and Vision-Language-Action (VLA) models could connect visual context and multimodal reasoning to explainable driving decision support.</p>
+          <p class="mobility-chapter-boundary">A research direction, not a deployed driving system.</p>
+        </div>
+        {% include research-chapter-art.html direction=action sizes='(max-width: 860px) calc(100vw - 36px), 50vw' %}
+      </div>
+    </section>
+  </div>
+
+  <section class="mobility-shell mobility-chapter mobility-related" id="related-research" aria-labelledby="related-title">
+    <header class="mobility-section-header">
+      <div><p class="mobility-kicker">Beyond autonomous driving</p><h2 id="related-title">Related research</h2></div>
+      <p>Forecasting photovoltaic power and using language models to study traffic cases.</p>
+    </header>
+    <div class="mobility-related-layout">
+      {% for project in related_projects %}
+        {% include research-project-card.html project=project compact=true %}
+      {% endfor %}
+    </div>
   </section>
 
-  <nav class="chapter-nav" aria-label="Continue through site chapters">
+  <section class="mobility-shell mobility-chapter mobility-gallery-layout" id="research-gallery" aria-labelledby="gallery-title">
+    <div>
+      <p class="mobility-kicker">Research in context</p>
+      <h2 id="gallery-title">A visual gallery.</h2>
+      <p>Illustrations of the settings that motivate the research. They are not experimental results or driving-system outputs.</p>
+    </div>
+    {% include research-gallery.html %}
+  </section>
+
+  <nav class="chapter-nav mobility-shell" aria-label="Continue through site chapters">
     <a class="chapter-link" href="{{ '/profile/' | relative_url }}"><span>Previous chapter</span><strong>Profile</strong></a>
     <a class="chapter-link" href="{{ '/publications/' | relative_url }}"><span>Next chapter</span><strong>Publications</strong></a>
   </nav>

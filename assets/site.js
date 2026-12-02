@@ -301,7 +301,8 @@
     }
 
     button.addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      var behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+      window.scrollTo({ top: 0, behavior: behavior });
     });
 
     syncVisibility();
@@ -611,11 +612,16 @@
       });
 
       if (empty) empty.hidden = visibleCount !== 0;
-      if (shouldSync !== false) {
-        if (nextKind && nextKind !== 'all') params.set('news', nextKind);
-        else params.delete('news');
+      var hash = window.location.hash;
+      var target = hash ? document.getElementById(hash.slice(1)) : null;
+      var nextHash = target && root.contains(target) && target.closest('[hidden]') ? '' : hash;
+      if (shouldSync !== false || nextHash !== hash) {
+        if (shouldSync !== false) {
+          if (nextKind !== 'all') params.set('news', nextKind);
+          else params.delete('news');
+        }
         var nextQuery = params.toString();
-        var nextUrl = window.location.pathname + (nextQuery ? '?' + nextQuery : '') + window.location.hash;
+        var nextUrl = window.location.pathname + (nextQuery ? '?' + nextQuery : '') + nextHash;
         window.history.replaceState({}, '', nextUrl);
       }
       announce((nextKind === 'all' ? 'All' : nextKind) + ' news filter applied.');
@@ -697,9 +703,10 @@
     var closeButton = navRoot.querySelector('[data-mobile-nav-close]');
     var panel = navRoot.querySelector('.mobile-nav__panel');
     var links = Array.prototype.slice.call(navRoot.querySelectorAll('.mobile-nav__links a'));
-    var lastFocused = null;
+    var inertBackground = [];
 
     function setState(isOpen) {
+      var wasOpen = document.body.classList.contains('mobile-nav-open');
       document.body.classList.toggle('mobile-nav-open', isOpen);
       toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
@@ -708,7 +715,6 @@
         if (isOpen) panel.removeAttribute('inert');
         else panel.setAttribute('inert', '');
       }
-      if (closeButton) closeButton.setAttribute('tabindex', isOpen ? '0' : '-1');
       links.forEach(function (link) {
         if (isOpen) {
           var previousTabIndex = link.getAttribute('data-mobile-nav-tabindex');
@@ -722,12 +728,21 @@
       });
 
       if (isOpen) {
-        lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : toggle;
-        window.setTimeout(function () {
-          if (links[0]) links[0].focus();
-        }, 20);
-      } else if (lastFocused && typeof lastFocused.focus === 'function') {
-        lastFocused.focus();
+        inertBackground = Array.prototype.filter.call(
+          document.querySelectorAll('.skip-link, .brand-lockup, .site-header .nav, #main-content, footer, .top-fab'),
+          function (element) { return !element.hasAttribute('inert'); }
+        );
+        inertBackground.forEach(function (element) { element.setAttribute('inert', ''); });
+        (links[0] || toggle).focus({ preventScroll: true });
+      } else {
+        inertBackground.forEach(function (element) { element.removeAttribute('inert'); });
+        inertBackground = [];
+        if (wasOpen) {
+          var returnTarget = window.innerWidth <= 720 ? toggle :
+            document.querySelector('.site-header .nav [aria-current="page"]') ||
+            document.querySelector('.site-header .nav a');
+          if (returnTarget) returnTarget.focus({ preventScroll: true });
+        }
       }
     }
 
@@ -749,7 +764,18 @@
     });
 
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape') closeNav();
+      if (!document.body.classList.contains('mobile-nav-open')) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeNav();
+      } else if (event.key === 'Tab') {
+        var controls = [toggle].concat(links);
+        var index = controls.indexOf(document.activeElement);
+        if (index < 0 || (event.shiftKey ? index === 0 : index === controls.length - 1)) {
+          event.preventDefault();
+          controls[event.shiftKey ? controls.length - 1 : 0].focus();
+        }
+      }
     });
 
     window.addEventListener('resize', function () {

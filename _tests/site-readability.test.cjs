@@ -73,15 +73,14 @@ test('Mobile Publications keeps full category labels and readable counts in comp
   assert.match(publications, /\.pub-meta-row\{grid-template-columns:3\.5rem minmax\(0,1fr\)/);
 });
 
-test('Home uses consistent research covers without changing carousel timing or the original-figure fallback', () => {
-  const css = read('assets/home-research.css');
-  const html = read('_includes/home-research.html');
-  assert.match(css, /\.research-paper:first-child\{grid-column:1\/-1;display:grid/);
-  assert.match(css, /\.research-paper-cover img\{[^}]*aspect-ratio:16\/9;[^}]*object-fit:cover/);
-  assert.match(css, /\.research-paper-figure img\{[^}]*height:260px;[^}]*object-fit:contain/);
-  assert.match(css, /\.research-paper:first-child\{display:block\}/);
-  assert.match(html, /data-interval="7000"/);
-  assert.match(html, /\?paper=\{\{ paper\.id \| url_encode \}\}&amp;type=figure/);
+test('Hero art and original figures reflow without cropping the research diagrams', () => {
+  const css = read('assets/mobility.css');
+  assert.match(css, /\.mobility-hero-art img\s*\{[^}]*object-fit: cover/);
+  assert.match(css, /\.mobility-feature-figure img\s*\{[^}]*object-fit: contain/);
+  assert.match(css, /\.research-project-figure img\s*\{[^}]*object-fit: contain/);
+  assert.match(css, /@media \(max-width: 860px\)[\s\S]*\.mobility-hero-content \{ grid-row: 1/);
+  assert.match(css, /@media \(max-width: 860px\)[\s\S]*\.mobility-hero-art \{[^}]*grid-row: 2/);
+  assert.match(read('_includes/research-gallery.html'), /data-interval="7000"/);
 });
 
 test('Profile uses the supplied portrait with a face-safe crop in the existing frame', () => {
@@ -90,11 +89,21 @@ test('Profile uses the supplied portrait with a face-safe crop in the existing f
   assert.match(profile, /picture \{ display: block; aspect-ratio: 5 \/ 4; \}/);
   assert.match(profile, /object-fit: cover; object-position: center 35%;/);
   assert.match(profile, /grid-template-columns: minmax\(0, 1fr\) minmax\(280px, 420px\)/);
+  assert.match(profile, /grid-template-areas: "copy" "portrait" "contact"/);
+  assert.ok(profile.indexOf('<figure class="photo-card">') < profile.indexOf('<div class="profile-contact">'));
   assert.match(profile, /class="about-portrait" src="\{\{ '\/assets\/img\/bio-HyunsikMin_profile\.png' \| relative_url \}\}"[^>]*width="1103" height="1426"/);
   assert.doesNotMatch(profile, /KakaoTalk_20260318_150626/);
   assert.equal(portrait.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
   assert.equal(portrait.readUInt32BE(16), 1103);
   assert.equal(portrait.readUInt32BE(20), 1426);
+  for (const width of [480, 880]) {
+    const name = 'bio-HyunsikMin_profile-' + width + '.webp';
+    const webp = readFileSync(join(__dirname, '..', 'assets/img', name));
+    assert.ok(profile.includes(name + "' | relative_url }} " + width + 'w'));
+    assert.equal(webp.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(webp.toString('ascii', 8, 12), 'WEBP');
+    assert.ok(webp.length < portrait.length / 5);
+  }
 });
 
 test('Profile keeps all honors while showing three highlights before the disclosure', () => {
@@ -112,25 +121,44 @@ test('Research separates paper-linked work from exploratory directions without i
   assert.match(read('_includes/research-direction-cards.html'), /direction\.question \| escape/);
 });
 
-test('Past conference wording is neutral and featured updates are newest first', () => {
+test('Past conference wording is neutral and the Home news digest is newest first', () => {
   const news = read('news/index.html');
-  const featured = news.split('aria-label="Featured updates"')[1].split('</section>')[0];
+  const home = read('_includes/home-research.html');
+  const featured = home.split('aria-labelledby="updates-title"')[1].split('</section>')[0];
+  assert.match(featured, /<h2 id="updates-title">Selected milestones<\/h2>/);
   assert.ok(featured.indexOf('Mar. 2025') > 0);
   assert.ok(featured.indexOf('Oct. 2026') < featured.indexOf('Mar. 2025'));
-  assert.ok(featured.indexOf('news-tits-publication-2026') < featured.indexOf('Mar. 2025'));
+  assert.ok(featured.indexOf('?news=journal#news-tits-publication-2026') < featured.indexOf('Mar. 2025'));
+  assert.match(featured, /\?news=conference#news-its-congress-2026/);
+  assert.doesNotMatch(featured, /<img\b/);
   const contribution = news.split('id="news-its-congress-2026"')[1].split('</article>')[0];
   assert.doesNotMatch(contribution, /scheduled|was presented|will be presented/);
   assert.doesNotMatch(read('_includes/home-research.html'), /Scheduled talk/);
 });
 
-test('Mobile News compacts featured updates without removing filters or their targets', () => {
+test('Mobile News uses one timeline with accessible filter and year-jump controls', () => {
   const news = read('news/index.html');
-  assert.match(news, /\.news-featured article\{grid-template-columns:5\.25rem minmax\(0,1fr\)/);
-  assert.match(news, /\.news-featured h3 a\{display:flex;align-items:center\}/);
-  assert.match(news, /\.news-featured h3 a\{[^}]*min-height:44px/);
+  assert.doesNotMatch(news, /class="news-featured"|<img\b/);
+  assert.match(news, /\.news-filter\{display:flex;flex-wrap:wrap/);
+  assert.match(news, /\.news-filter button\{[^}]*min-height:44px/);
+  assert.match(news, /\.news-jump\.page-index a\{min-height:44px/);
+  assert.match(news, /@media \(max-width:980px\)[\s\S]*\.news-year\{grid-template-columns:minmax\(0,1fr\)/);
   for (const category of ['all', 'journal', 'conference', 'project', 'award', 'academic']) {
     assert.ok(news.includes(`data-news-filter="${category}"`));
   }
+  for (const year of ['2026', '2025', '2024', '2023', '2021']) {
+    assert.match(news, new RegExp('href="#news-' + year + '"'));
+    assert.match(news, new RegExp('id="news-' + year + '" data-news-year'));
+  }
+});
+
+test('Public pages keep navigation and useful fallbacks when JavaScript is unavailable', () => {
+  const markup = read('_layouts/default.html');
+  const fallback = markup.split('<noscript><style>')[1].split('</style></noscript>')[0];
+  assert.match(fallback, /\.mobility-site \.site-header \.nav \{ display: flex; flex-wrap: wrap/);
+  assert.match(fallback, /\.mobility-site :is\(\.nav-toggle, \.news-filter, \.pub-search-wrap,[^}]+\{ display: none/);
+  assert.match(read('publications/index.html'), /<noscript><p class="pub-noscript">[^<]*Find command/);
+  assert.match(read('profile/index.html'), /<noscript><a href="mailto:\{\{ site\.email \| escape/);
 });
 
 test('TimesFM shares site colors and keeps authentication and forecasting hooks', () => {

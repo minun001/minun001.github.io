@@ -6,9 +6,11 @@ const { runInNewContext } = require("node:vm");
 
 const source = readFileSync(join(__dirname, "../assets/home-research.js"), "utf8");
 const homeTemplate = readFileSync(join(__dirname, "../_includes/home-research.html"), "utf8");
+const galleryTemplate = readFileSync(join(__dirname, "../_includes/research-gallery.html"), "utf8");
+const researchTemplate = readFileSync(join(__dirname, "../research/index.html"), "utf8");
 const slideData = readFileSync(join(__dirname, "../_data/research_slides.yml"), "utf8");
 
-test("Home research slides have distinct responsive WebP assets and meaningful alt text", () => {
+test("Research gallery slides have distinct responsive WebP assets and meaningful alt text", () => {
   const slides = slideData.split(/\r?\n(?=- title:)/);
   assert.equal(slides.length, 5);
   const paths = new Set();
@@ -30,32 +32,43 @@ test("Home research slides have distinct responsive WebP assets and meaningful a
   assert.match(slides[2], /planned driving corridor/);
 });
 
-test("Home introduces the researcher alongside one automatically rotating research gallery", () => {
-  const hero = homeTemplate.split('<section class="research-hero"')[1].split("</section>")[0];
-  assert.match(hero, /<h1 id="research-title">Hyunsik Min<\/h1>/);
-  assert.match(hero, /vehicle trajectory prediction and traffic-scene understanding/);
-  assert.match(hero, /first-author IEEE T-ITS work focuses on anticipatory driving/);
-  assert.doesNotMatch(homeTemplate, /intelligent mobility|AI for the way|Research highlights|Current &amp; past research|research-showcase|Mobility research,/i);
-  assert.match(hero, /id="home-research" data-research-carousel data-interval="7000"/);
-  assert.match(hero, /for slide in site\.data\.research_slides/);
-  assert.match(hero, /if forloop\.first %\} fetchpriority="high" loading="eager"/);
-  assert.match(hero, /else %\} loading="lazy"/);
-  assert.match(hero, /\/research\/' \| relative_url \}\}">Research details/);
-  assert.equal((homeTemplate.match(/data-research-carousel/g) || []).length, 1);
+test("Home has one cinematic lead and Research owns the single automatic gallery", () => {
+  const hero = homeTemplate.split('<section class="mobility-hero"')[1].split("</section>")[0];
+  assert.match(hero, /<h1 id="research-title">AI for<br>\s*Intelligent Mobility\.<\/h1>/);
+  assert.match(hero, /VLA &middot; Autonomous Driving/);
+  assert.match(hero, /Hyunsik Min[^<]*<\/strong><span>M\.S\. Student, Hanyang University/);
+  assert.match(hero, /\/research\/' \| relative_url \}\}">Explore Research/);
+  assert.match(hero, /\/publications\/' \| relative_url \}\}">Publications/);
+  assert.equal((hero.match(/<img /g) || []).length, 1);
+  assert.match(hero, /mobility-atlas\.webp[^>]*fetchpriority="high"/);
+  assert.match(hero, /mobility-riverside-v2-small\.webp/);
+  assert.match(hero, /Concept illustration/);
+  assert.match(hero, /<\/figure>\s*<div class="mobility-shell mobility-hero-caption">[\s\S]*Play a vehicle trajectory animation/);
+  assert.ok(hero.indexOf('>Explore Research') < hero.indexOf("Play a vehicle trajectory animation"));
+  assert.doesNotMatch(homeTemplate, /data-research-carousel|Research highlights|Current &amp; past research/);
+  assert.match(researchTemplate, /^research_gallery: true$/m);
+  assert.match(researchTemplate, /include research-gallery\.html/);
+  assert.equal((galleryTemplate.match(/data-research-carousel/g) || []).length, 1);
+  assert.match(galleryTemplate, /data-research-carousel data-interval="7000"/);
+  assert.match(galleryTemplate, /for slide in site\.data\.research_slides/);
+  assert.match(galleryTemplate, /unless forloop\.first %\} hidden/);
+  assert.match(galleryTemplate, /slide\.alt \| escape[^>]*loading="lazy"/);
 });
 
-test("Home uses readable research covers while keeping original figures available in research and publications", () => {
-  const selected = homeTemplate.split('<section class="research-selected"')[1].split("</section>")[0];
-  assert.doesNotMatch(homeTemplate, /research-direction-cards\.html|research-connect/);
-  assert.match(selected, /if visual\.scene and visual\.scene != ''/);
-  assert.match(selected, /class="research-paper-cover-link"/);
-  assert.match(selected, /aria-label="Read publication:/);
-  assert.match(selected, /visual\.scene_alt \| escape/);
-  assert.match(selected, /\/viewer\/' \| relative_url \}\}\?paper=\{\{ paper\.id \| url_encode \}\}&amp;type=figure/);
-  assert.match(selected, /elsif paper\.image/);
+test("Home spotlights the published TGCA figure and lists remaining papers from the archive", () => {
+  const featured = homeTemplate.split('<section class="mobility-feature"')[1].split("</section>")[0];
+  const selected = homeTemplate.split('<section class="mobility-shell mobility-selected"')[1].split("</section>")[0];
+  assert.match(featured, /Anticipating the road ahead\./);
+  assert.match(featured, /\/viewer\/' \| relative_url \}\}\?paper=\{\{ featured\.id \| url_encode \}\}&amp;type=figure/);
+  assert.match(featured, /featured_visual\.preview \| default: featured\.image/);
+  assert.match(featured, /from the published IEEE T-ITS paper/);
+  assert.match(homeTemplate, /where: 'id', primary_project\.publication_id/);
+  assert.match(homeTemplate, /Mobility\|Related research/);
+  assert.match(selected, /#publication-\{\{ paper\.id \| escape \}\}/);
+  assert.match(selected, /paper\.title \| escape/);
+  assert.doesNotMatch(selected, /<img\b/);
   assert.match(readFileSync(join(__dirname, '../_includes/research-project-card.html'), 'utf8'), /\?paper=\{\{ project_paper\.id \| url_encode \}\}&amp;type=figure/);
   assert.match(readFileSync(join(__dirname, '../publications/index.html'), 'utf8'), /\?paper=\{\{ item\.id \| url_encode \}\}&amp;type=figure/);
-  assert.match(selected, /visual\.short_title \| default: paper\.title/);
 });
 
 class Element {
@@ -86,7 +99,7 @@ class Element {
   removeAttribute(name) { this.attributes.delete(name); }
 }
 
-function fixture({ reduced = false, count = 5, broken = [], deferred = new Map(), missingControl = false } = {}) {
+function fixture({ reduced = false, count = 5, broken = [], deferred = new Map(), missingControl = false, initialIntersection = 0.75 } = {}) {
   const root = new Element();
   root.dataset.interval = "7000";
   const slides = Array.from({ length: count }, (_, index) => {
@@ -128,6 +141,8 @@ function fixture({ reduced = false, count = 5, broken = [], deferred = new Map()
     observe() {}
   };
   runInNewContext(source, { document, window, console });
+  const intersect = ratio => intersection([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]);
+  if (intersection && initialIntersection !== null) intersect(initialIntersection);
   const visible = () => slides.findIndex((slide) => !slide.hidden);
   const flush = async () => { for (let i = 0; i < 8; i += 1) await Promise.resolve(); };
   const tick = async () => {
@@ -139,9 +154,21 @@ function fixture({ reduced = false, count = 5, broken = [], deferred = new Map()
     await flush();
   };
   const button = (name) => root.querySelector(`[data-research-${name}]`);
-  return { root, slides, dots, controls, toggle, document, window, motion, timers, visible, flush, tick, button,
-    intersect: (ratio) => intersection([{ isIntersecting: ratio > 0, intersectionRatio: ratio }]) };
+  return { root, slides, dots, controls, toggle, document, window, motion, timers, visible, flush, tick, button, intersect };
 }
+
+test("offscreen galleries do not preload unseen slides before or below the visibility threshold", () => {
+  const f = fixture({ initialIntersection: null });
+  const next = f.slides[1].querySelector("img");
+  assert.equal(next.loading, "lazy");
+  assert.equal(f.timers.size, 0);
+  f.intersect(0.1);
+  assert.equal(next.loading, "lazy");
+  assert.equal(f.timers.size, 0);
+  f.intersect(0.4);
+  assert.equal(next.loading, "eager");
+  assert.equal(f.timers.size, 1);
+});
 
 test("autoplay advances every seven seconds, wraps and stays silent", async () => {
   const f = fixture();
@@ -250,6 +277,17 @@ test("a missing image keeps the current slide visible and auto skips it", async 
   await f.flush();
   assert.equal(f.visible(), 2);
   assert.match(f.button("status").textContent, /could not load/);
+});
+
+test("manual arrows skip known unavailable images in both directions", async () => {
+  const f = fixture({ broken: [1] });
+  await f.flush();
+  f.button("next").emit("click");
+  await f.flush();
+  assert.equal(f.visible(), 2);
+  f.button("prev").emit("click");
+  await f.flush();
+  assert.equal(f.visible(), 0);
 });
 
 test("latest manual choice wins when image decoding resolves out of order", async () => {

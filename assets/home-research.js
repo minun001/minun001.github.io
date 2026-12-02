@@ -15,6 +15,7 @@
     if (!pauseIcon || !playIcon) return;
 
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const observesViewport = typeof window.IntersectionObserver === "function";
     const interval = Math.max(5000, Number(root.dataset.interval) || 7000);
     const failed = new Set();
     const imagePromises = new WeakMap();
@@ -23,7 +24,7 @@
     let userPaused = false;
     let focusPaused = false;
     let pointerPaused = false;
-    let inView = true;
+    let inView = !observesViewport;
     let suspended = false;
     let loading = false;
     let requestId = 0;
@@ -53,9 +54,9 @@
       }
     }
 
-    function nextAvailable() {
+    function nextAvailable(direction = 1) {
       for (let step = 1; step < slides.length; step += 1) {
-        const index = (current + step) % slides.length;
+        const index = (current + step * direction + slides.length) % slides.length;
         if (!failed.has(index)) return index;
       }
       return current;
@@ -64,6 +65,7 @@
     function schedule() {
       stopTimer();
       if (!wantsRotation() || pointerPaused || document.hidden || !inView || suspended || loading || nextAvailable() === current) return;
+      preloadNext();
       timer = window.setTimeout(() => showSlide(nextAvailable(), false), interval);
     }
 
@@ -125,7 +127,6 @@
         });
         // Only user-requested changes are announced; autoplay stays quiet.
         if (manual) status.textContent = `${current + 1} of ${slides.length}: ${slides[current].dataset.title}`;
-        preloadNext();
       } catch (_) {
         if (id !== requestId) return;
         failed.add(index);
@@ -138,8 +139,8 @@
       }
     }
 
-    previous.addEventListener("click", () => showSlide((current - 1 + slides.length) % slides.length, true));
-    next.addEventListener("click", () => showSlide((current + 1) % slides.length, true));
+    previous.addEventListener("click", () => showSlide(nextAvailable(-1), true));
+    next.addEventListener("click", () => showSlide(nextAvailable(), true));
     dots.forEach((dot, index) => dot.addEventListener("click", () => showSlide(index, true)));
     // Remember pre-focus intent so a pointer click on Pause cannot become Play.
     toggle.addEventListener("pointerdown", () => { pointerToggleIntent = wantsRotation(); });
@@ -168,7 +169,7 @@
     motion.addEventListener("change", () => { updateRotationControl(); schedule(); });
     window.addEventListener("pagehide", () => { suspended = true; stopTimer(); });
     window.addEventListener("pageshow", () => { suspended = false; schedule(); });
-    if ("IntersectionObserver" in window) {
+    if (observesViewport) {
       const observer = new window.IntersectionObserver((entries) => {
         inView = entries[0].isIntersecting && entries[0].intersectionRatio >= 0.15;
         schedule();
@@ -180,7 +181,6 @@
     controls.hidden = false;
     toggle.hidden = false;
     updateRotationControl();
-    preloadNext();
     schedule();
   }
 

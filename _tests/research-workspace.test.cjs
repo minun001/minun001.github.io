@@ -50,7 +50,8 @@ test('Profile stays concise while existing research anchors and onward links rem
   const profile = read('profile/index.html');
   assert.match(profile, /id="profile-research"/);
   assert.match(profile, /class="profile-research-summary"/);
-  assert.match(profile, /Explore research and demos/);
+  assert.match(profile, /Explore research directions[^<]*<\/a>/);
+  assert.doesNotMatch(profile, /Explore research and demos|href="[^"]*\/VLA\//);
   for (const path of ['profile/index.html', 'publications/index.html', '_includes/home-research.html']) {
     assert.match(read(path), /'\/research\/' \| relative_url/);
   }
@@ -92,6 +93,9 @@ test('Private data stays excluded from GitHub Pages output', () => {
   const config = read('_config.yml');
   for (const name of ['workspace_content.json', 'workspace_server_sync_fallback.json', 'workspace_site_signals.json']) {
     assert.ok(config.includes(`- tools/${name}`));
+  }
+  for (const path of ['tools/', 'output/', 'work_tool_audit/']) {
+    assert.ok(config.split(/\r?\n/).some(line => line.trim() === '- ' + path));
   }
   assert.match(read('assets/workspace-config.js'), /provider: 'remote-helper'/);
 });

@@ -1,4 +1,7 @@
 - title: Trajectory prediction
+  id: vehicle-behavior
+  home_title: Vehicle Behavior Prediction
+  home_summary: Anticipating future trajectories and interactions among surrounding vehicles.
   group: primary
   question: What will nearby vehicles do next?
   status: Related publication
@@ -8,6 +11,9 @@
   alt: Realistic illustration of vehicles navigating a highway merge.
   link: /publications/?q=trajectory
 - title: Traffic understanding
+  id: traffic-scenes
+  home_title: Traffic Scene Understanding
+  home_summary: Understanding dynamic traffic environments through visual and contextual intelligence.
   group: primary
   question: What is happening in a traffic scene?
   status: Research direction
@@ -16,6 +22,9 @@
   image_small: /assets/img/research-traffic-scene-v2-small.webp
   alt: Realistic illustration of a CCTV camera observing an urban intersection.
 - title: Scene-to-action reasoning
+  id: vision-language-action
+  home_title: Vision-Language-Action
+  home_summary: Exploring how multimodal AI connects scene understanding with driving decisions.
   group: primary
   question: How can scene understanding inform driving?
   status: Research direction

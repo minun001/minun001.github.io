@@ -7,7 +7,9 @@ const { runInNewContext } = require('node:vm');
 const read = path => readFileSync(join(__dirname, '..', path), 'utf8');
 
 function citationFixture() {
+  const bodyClasses = new Set();
   const document = {
+    body: { classList: { add: name => bodyClasses.add(name), remove: name => bodyClasses.delete(name) } },
     listeners: {},
     addEventListener(name, listener) { this.listeners[name] = listener; },
   };
@@ -26,23 +28,22 @@ function citationFixture() {
     closest() { return this.attrs['data-bibtex-target'] || this.attrs['data-bibtex-content'] ? this : null; }
   }
   const trigger = new Element({ 'data-bibtex-target': 'test-citation' });
-  const modal = new Element();
   const dialog = new Element();
   const close = new Element();
-  const backdrop = new Element();
   const copy = new Element();
   const content = new Element();
   const status = new Element();
   const source = new Element();
   source.textContent = '  @article{example, author={One Author and Another Author}}  ';
-  modal.hidden = true;
+  dialog.open = false;
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
   dialog.controls = [close, copy];
-  dialog.querySelectorAll = () => dialog.controls;
+  dialog.querySelectorAll = selector => selector === '[data-bibtex-close]' ? [close] : dialog.controls;
   dialog.contains = node => node === dialog || dialog.controls.includes(node);
-  modal.querySelector = () => dialog;
-  modal.querySelectorAll = () => [close, backdrop];
+  dialog.getBoundingClientRect = () => ({ left: 30, right: 350, top: 50, bottom: 460 });
   const elements = {
-    'bibtex-modal': modal, 'bibtex-content': content, 'bibtex-copy-state': status,
+    'bibtex-modal': dialog, 'bibtex-content': content, 'bibtex-copy-state': status,
     'bibtex-copy-button': copy, 'test-citation': source,
   };
   document.getElementById = id => elements[id];
@@ -59,15 +60,17 @@ function citationFixture() {
     document.listeners.keydown(event);
     return event;
   }
-  return { document, trigger, modal, dialog, close, backdrop, copy, content, status, clipboard, open, key };
+  return { document, trigger, dialog, close, copy, content, status, clipboard, bodyClasses, open, key };
 }
 
 test('Opening a citation focuses its first control and preserves its content', () => {
   const f = citationFixture();
   f.open();
-  assert.equal(f.modal.hidden, false);
+  assert.equal(f.dialog.open, true);
+  assert.equal(f.bodyClasses.has('bibtex-open'), true);
   assert.equal(f.document.activeElement, f.close);
   assert.equal(f.content.textContent, '@article{example, author={One Author and Another Author}}');
+  assert.match(read('publications/index.html'), /<dialog[^>]*id="bibtex-modal"[^>]*aria-labelledby="bibtex-title"/);
   assert.match(read('publications/index.html'), /id="bibtex-copy-state" role="status" aria-live="polite"/);
 });
 
@@ -88,7 +91,8 @@ test('Escape returns focus to the original citation button without trapping a cl
   const f = citationFixture();
   f.open();
   assert.equal(f.key('Escape').prevented, true);
-  assert.equal(f.modal.hidden, true);
+  assert.equal(f.dialog.open, false);
+  assert.equal(f.bodyClasses.has('bibtex-open'), false);
   assert.equal(f.document.activeElement, f.trigger);
   assert.equal(f.status.textContent, 'Ready to copy.');
   assert.equal(f.key('Tab').prevented, false);
@@ -100,8 +104,10 @@ test('Close and backdrop restore focus; a removed trigger is not focused', () =>
   f.close.listeners.click();
   assert.equal(f.document.activeElement, f.trigger);
   f.open();
-  f.backdrop.listeners.click();
-  assert.equal(f.modal.hidden, true);
+  f.dialog.listeners.click({ target: f.dialog, clientX: 40, clientY: 70 });
+  assert.equal(f.dialog.open, true);
+  f.dialog.listeners.click({ target: f.dialog, clientX: 15, clientY: 15 });
+  assert.equal(f.dialog.open, false);
   assert.equal(f.document.activeElement, f.trigger);
   f.open();
   f.trigger.isConnected = false;
@@ -158,6 +164,14 @@ function newsFixture(query = '') {
   years[0].items = [element({ 'data-news-kind': 'academic' }), element({ 'data-news-kind': 'conference' })];
   years[1].items = [element({ 'data-news-kind': 'journal' })];
   years[2].items = [element({ 'data-news-kind': 'project' })];
+  years.forEach(year => {
+    year.closest = () => year.hidden ? year : null;
+    year.items.forEach(item => {
+      item.id = 'item-' + item.attrs['data-news-kind'];
+      item.closest = () => item.hidden ? item : year.closest();
+    });
+  });
+  const targets = new Map(years.flatMap(year => [year, ...year.items]).map(node => [node.id, node]));
   const links = years.map(year => element({ href: '#' + year.id }));
   const empty = element();
   const selectors = {
@@ -167,6 +181,7 @@ function newsFixture(query = '') {
     '.news-jump a[href^="#"]': links,
   };
   const root = {
+    contains: target => targets.get(target.id) === target,
     querySelectorAll: selector => selectors[selector] || [],
     querySelector: selector => selector === '[data-news-empty]' ? empty : years.find(year => '#' + year.id === selector),
   };
@@ -177,7 +192,7 @@ function newsFixture(query = '') {
   const source = read('assets/site.js').replace(/\}\)\(\);\s*$/, 'window.bindNewsFilter = bindNewsFilter;})();');
   runInNewContext(source, {
     window, URLSearchParams,
-    document: { querySelector: () => root, getElementById: () => null, addEventListener() {} },
+    document: { querySelector: () => root, getElementById: id => targets.get(id), addEventListener() {} },
   });
   window.bindNewsFilter();
   const click = kind => buttons.find(button => button.attrs['data-news-filter'] === kind).listeners.click();
@@ -212,4 +227,98 @@ test('Invalid News queries still fall back to All with every valid year link', (
   assert.ok(f.links.every(link => !link.hidden));
   assert.equal(f.window.location.search, '');
   assert.equal(f.buttons[0].attrs['aria-pressed'], 'true');
+});
+
+test('Changing News category clears hidden item and year fragments but preserves visible ones', () => {
+  const item = newsFixture('?news=academic#item-academic');
+  assert.equal(item.window.location.hash, '#item-academic');
+  item.click('journal');
+  assert.equal(item.window.location.hash, '');
+  assert.equal(item.window.location.search, '?news=journal');
+  const year = newsFixture('?news=academic#news-2026');
+  year.click('conference');
+  assert.equal(year.window.location.hash, '#news-2026');
+  year.click('journal');
+  assert.equal(year.window.location.hash, '');
+  const incompatible = newsFixture('?news=journal#item-academic');
+  assert.equal(incompatible.window.location.hash, '');
+  assert.equal(incompatible.window.location.search, '?news=journal');
+});
+
+function mobileNavFixture() {
+  class Element {
+    constructor() {
+      this.attrs = new Map();
+      this.listeners = {};
+      const classes = new Set();
+      this.classList = {
+        contains: name => classes.has(name),
+        toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); },
+      };
+    }
+    hasAttribute(name) { return this.attrs.has(name); }
+    setAttribute(name, value) { this.attrs.set(name, value); }
+    getAttribute(name) { return this.attrs.get(name) ?? null; }
+    removeAttribute(name) { this.attrs.delete(name); }
+    addEventListener(name, callback) { this.listeners[name] = callback; }
+    focus() { document.activeElement = this; }
+  }
+  const toggle = new Element();
+  const panel = new Element();
+  const backdrop = new Element();
+  const links = Array.from({ length: 5 }, () => new Element());
+  const background = Array.from({ length: 4 }, () => new Element());
+  background[0].setAttribute('inert', '');
+  const desktop = new Element();
+  const navRoot = {
+    querySelector: selector => selector === '.mobile-nav__panel' ? panel : backdrop,
+    querySelectorAll: () => links,
+  };
+  const selectors = {
+    '[data-mobile-nav-toggle]': toggle,
+    '[data-mobile-nav]': navRoot,
+    '.site-header .nav [aria-current="page"]': desktop,
+  };
+  const document = new Element();
+  document.body = new Element();
+  document.querySelector = selector => selectors[selector];
+  document.querySelectorAll = () => background;
+  const window = new Element();
+  window.innerWidth = 390;
+  const source = read('assets/site.js').replace(/\}\)\(\);\s*$/, 'window.bindMobileNav = bindMobileNav;})();');
+  runInNewContext(source, { document, window });
+  window.bindMobileNav();
+  const key = (key, shiftKey = false) => {
+    const event = { key, shiftKey, prevented: false, preventDefault() { this.prevented = true; } };
+    document.listeners.keydown(event);
+    return event.prevented;
+  };
+  return { panel, toggle, links, background, desktop, document, window, key };
+}
+
+test('Mobile navigation contains keyboard focus and preserves pre-existing background inert state', () => {
+  const f = mobileNavFixture();
+  f.toggle.listeners.click();
+  assert.ok(f.background.every(node => node.hasAttribute('inert')));
+  assert.equal(f.panel.hasAttribute('inert'), false);
+  assert.equal(f.document.activeElement, f.links[0]);
+  f.links.at(-1).focus();
+  assert.equal(f.key('Tab'), true);
+  assert.equal(f.document.activeElement, f.toggle);
+  assert.equal(f.key('Tab', true), true);
+  assert.equal(f.document.activeElement, f.links.at(-1));
+  assert.equal(f.key('Escape'), true);
+  assert.deepEqual(f.background.map(node => node.hasAttribute('inert')), [true, false, false, false]);
+  assert.equal(f.document.activeElement, f.toggle);
+  assert.equal(f.panel.hasAttribute('inert'), true);
+});
+
+test('Widening the viewport closes mobile navigation and restores focus to the desktop link', () => {
+  const f = mobileNavFixture();
+  f.toggle.listeners.click();
+  f.window.innerWidth = 1280;
+  f.window.listeners.resize();
+  assert.equal(f.toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(f.document.activeElement, f.desktop);
+  assert.equal(f.background[1].hasAttribute('inert'), false);
 });

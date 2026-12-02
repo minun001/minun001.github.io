@@ -1,0 +1,24 @@
+<div class="research-carousel" data-research-carousel data-interval="7000" role="region" aria-roledescription="carousel" aria-label="Research gallery">
+  <div class="research-carousel-stage">
+    {% for slide in site.data.research_slides %}
+    <figure class="research-carousel-slide" id="research-slide-{{ forloop.index }}" data-research-slide data-title="{{ slide.title | escape }}" role="group" aria-roledescription="slide" aria-label="{{ forloop.index }} of {{ forloop.length }}: {{ slide.title | escape }}"{% unless forloop.first %} hidden{% endunless %}>
+      <img src="{{ slide.image | relative_url }}" srcset="{{ slide.image_small | relative_url }} 720w, {{ slide.image | relative_url }} 1440w" sizes="(max-width: 860px) calc(100vw - 36px), 65vw" alt="{{ slide.alt | escape }}" width="1440" height="960" loading="lazy" decoding="async">
+      <figcaption><small>{{ slide.category | escape }}</small><strong>{{ slide.title | escape }}</strong><span>{{ slide.summary | escape }}</span></figcaption>
+    </figure>
+    {% endfor %}
+    <button class="research-carousel-toggle" type="button" data-research-toggle aria-label="Pause automatic slides" hidden>
+      <svg data-research-pause-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"/></svg>
+      <svg data-research-play-icon viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m9 5 10 7-10 7Z"/></svg>
+    </button>
+  </div>
+  <div class="research-carousel-controls" data-research-controls hidden>
+    <button type="button" data-research-prev aria-label="Previous research slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+    <div class="research-carousel-dots" role="group" aria-label="Choose a research slide">
+      {% for slide in site.data.research_slides %}
+      <button type="button" data-research-dot="{{ forloop.index0 }}" aria-controls="research-slide-{{ forloop.index }}" aria-label="Show {{ slide.title | escape }}"{% if forloop.first %} aria-current="true"{% endif %}><span aria-hidden="true"></span></button>
+      {% endfor %}
+    </div>
+    <button type="button" data-research-next aria-label="Next research slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+  </div>
+  <p class="research-carousel-status" data-research-status aria-live="polite" aria-atomic="true"></p>
+</div>

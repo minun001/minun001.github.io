@@ -47,9 +47,12 @@ test('Toolkit prioritizes research methods while retaining tools without duplica
 
 test('Home and Research connect concise first-author claims to the existing publication', () => {
   const home = read('_includes/home-research.html');
-  const intro = home.match(/class="research-intro">([^<]+)<\/p>/)[1];
+  const featured = home.split('aria-labelledby="featured-title"')[1].split('</section>')[0];
+  const intro = featured.match(/<p>(Temporal graph[^<]+)<\/p>/)[1];
   assert.ok(intro.split(/\s+/).length <= 30);
-  assert.match(intro, /first-author IEEE T-ITS/);
+  assert.match(intro, /vehicle trajectory prediction/);
+  assert.match(featured, /primary_project\.role \| escape/);
+  assert.match(featured, /featured\.venue \| escape/);
   assert.match(read('profile/index.html'), /First-author research in <a[^>]*#publication-5nxA0vEk-isC/);
   assert.match(read('_data/research_projects.yml'), /role: First author/);
   assert.match(read('_includes/research-project-card.html'), /if include\.project\.role/);
@@ -77,8 +80,7 @@ test('Home and News agree on the March 2025 Hanyang start and the correct archiv
   const news = read('news/index.html');
   const year = news.split('id="news-2025"')[1].split('id="news-2024"')[0];
   const milestone = year.split('id="news-hanyang-masters-2025"')[1].split('</article>')[0];
-  assert.match(home, /#news-hanyang-masters-2025"><time datetime="2025-03">Mar\. 2025<\/time>/);
-  assert.match(news, /href="\?news=academic#news-hanyang-masters-2025"/);
+  assert.match(home, /datetime="2025-03">Mar\. 2025<\/time><a href="[^"]+\?news=academic#news-hanyang-masters-2025"/);
   assert.equal((news.match(/id="news-hanyang-masters-2025"/g) || []).length, 1);
   assert.match(milestone, /data-news-kind="academic"/);
   assert.match(milestone, /Mar\. 2025/);

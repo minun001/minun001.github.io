@@ -4,19 +4,19 @@ title: Publications
 description: Research on trajectory prediction and autonomous driving, with related work in energy forecasting, legal AI, and urban sensing.
 body_class: page-publications
 page_effects: true
+mobility_design: true
 ---
 <style>
-  body.page-publications .publications-page{display:grid;gap:1.75rem}
-  .page-publications .pub-lead{grid-template-columns:minmax(0,1fr) minmax(18rem,25rem);align-items:center;gap:1.5rem;border-bottom:0;padding-bottom:0}
-  .pub-lead-copy{display:grid;gap:.75rem;min-width:0}
+  body.page-publications .publications-page{display:grid;gap:clamp(1.35rem,3vw,2.6rem)}
+  .pub-lead-copy{min-width:0}
   .publications-page > .pub-citation-note{margin:0;color:var(--text-soft);font-size:.8125rem;line-height:1.6}
-  .pub-scholar-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.35rem 1rem;padding:.75rem 1rem;border-radius:var(--radius-sm);background:var(--bg-muted);align-content:start}
+  .pub-scholar-panel{display:grid;grid-template-columns:auto auto auto;justify-self:start;gap:.15rem clamp(.75rem,2.6vw,1.75rem);align-items:center;max-width:100%}
   .pub-scholar-label{align-self:center;color:var(--text-title);font-size:.9375rem;font-weight:700;line-height:1.4}
-  .pub-scholar-stats{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+  .pub-scholar-stats{display:flex;flex-wrap:wrap;gap:.45rem 1.2rem}
   .pub-scholar-stat{display:flex;align-items:baseline;gap:.5rem}
   .pub-scholar-stat-label{color:var(--text-soft);font-size:.9375rem;line-height:1.4}
   .pub-scholar-stat-value{color:var(--accent);font-size:1.375rem;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
-  .pub-scholar-link{grid-column:2;grid-row:1;justify-self:end;display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.9375rem;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+  .pub-scholar-link{justify-self:start;display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-size:.9375rem;font-weight:700;text-decoration:underline;text-underline-offset:.2em}
   .pub-scholar-panel .pub-scholar-note{grid-column:1/-1;margin:0;color:var(--text-soft);font-size:.8125rem;line-height:1.5}
   body.page-publications .pub-summary.pub-jump{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem 1.25rem;padding:0;border:0}
   body.page-publications .pub-summary.pub-jump .pub-summary-item{display:grid;gap:.3rem;align-content:start;min-width:0;min-height:44px;padding:.5rem 0;border:0;border-bottom:2px solid var(--border-soft);border-radius:0;background:none;color:var(--text-body);text-decoration:none;white-space:normal}
@@ -26,8 +26,9 @@ page_effects: true
   body.page-publications .pub-summary.pub-jump .pub-summary-item[aria-disabled="true"]{cursor:not-allowed;border-bottom-color:var(--border-soft);border-bottom-style:dashed;transform:none}
   .pub-summary-item[aria-disabled="true"] > span,.pub-summary-item[aria-disabled="true"] strong{color:var(--text-soft)}
   .pub-summary-item > span{color:var(--text-body);font-size:.9375rem;font-weight:600;line-height:1.5;white-space:normal}
-  .pub-summary-item strong{color:var(--text-title);font-size:1.25rem;line-height:1.4;font-variant-numeric:tabular-nums}
+  .pub-summary-item strong{color:var(--text-title);font-size:1.0625rem;line-height:1.4;font-variant-numeric:tabular-nums}
   .pub-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:start}
+  .pub-noscript{align-self:center;margin:0;color:var(--text-soft);font-size:.9375rem}
   .pub-search-wrap{display:grid;gap:.75rem;min-width:0}
   .pub-search{display:flex;align-items:center;gap:.75rem;min-height:52px;padding:.65rem 1rem;border:1px solid var(--border-strong);border-radius:10px;background:#fff}
   .pub-search span{color:var(--text-soft);font-size:.9375rem;font-weight:700}
@@ -49,22 +50,24 @@ page_effects: true
   body.page-publications .pub-jump.page-index{position:static;flex-wrap:wrap;gap:.5rem 1rem;margin:0;padding:.25rem 0 .75rem;background:transparent}
   body.page-publications .pub-jump.page-index a{min-height:44px;padding:.4rem 0;font-size:.9375rem;white-space:normal}
   .pub-section{display:grid;gap:1rem;scroll-margin-top:var(--section-anchor-offset)}
-  .pub-section-head{padding-top:1rem}
-  .pub-section-head h2{margin:0;font-size:var(--heading-section-size);line-height:1.25;text-wrap:pretty}
+  .pub-section-head{padding-top:clamp(.65rem,2vw,1.4rem)}
+  .pub-section-head h2{margin:0;font-size:clamp(1.55rem,3vw,2.55rem);font-weight:800;letter-spacing:-.043em;line-height:1.15;text-wrap:pretty}
   .pub-section-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
-  body.page-publications .pub-item{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:.5rem 2rem;align-content:start;align-items:start;min-width:0;padding:1.5rem 0;border:0;border-top:1px solid var(--border-soft);border-radius:0;background:transparent;box-shadow:none;scroll-margin-top:var(--section-anchor-offset)}
+  body.page-publications .pub-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,22%);gap:.6rem clamp(1.4rem,4vw,3rem);align-content:start;align-items:start;min-width:0;padding:clamp(1.35rem,3vw,2.35rem) 0;border:0;border-top:1px solid var(--border-soft);border-radius:0;background:transparent;box-shadow:none;scroll-margin-top:var(--section-anchor-offset)}
   body.page-publications .pub-item-text{grid-template-columns:minmax(0,1fr)}
   .pub-item-text h3,.pub-item-text .pub-meta{max-width:75ch}
   body.page-publications .pub-item:hover{transform:none;box-shadow:none;border-color:var(--border-soft)}
   .pub-item:before{display:none}
   .pub-item > h3,.pub-item > .pub-record-year,.pub-item > .pub-meta,.pub-item > .pub-note,.pub-item > .pub-actions,.pub-item > .pub-details{grid-column:1}
-  .pub-item h3{margin:0;font-family:var(--font-body);font-size:1.125rem;font-weight:700;line-height:1.5;text-wrap:pretty;overflow-wrap:anywhere}
+  .pub-item h3{margin:0;font-family:var(--font-body);font-size:clamp(1.15rem,2.1vw,1.6rem);font-weight:800;letter-spacing:-.025em;line-height:1.26;text-wrap:pretty;overflow-wrap:anywhere}
+  .pub-item h3 a{text-decoration-thickness:1px;text-underline-offset:.18em}
   .pub-details{font-size:.9375rem;color:var(--text-soft)}
   .pub-details summary{display:list-item;width:fit-content;min-height:44px;padding:.5rem 0;color:var(--accent);cursor:pointer}
   .pub-details summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .pub-details[open] summary{margin-bottom:.35rem}
   .pub-details .pub-note{margin-top:.4rem}
-  .pub-record-year{margin:0;color:var(--accent);font-size:.9375rem;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+  .pub-record-year{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .6rem;margin:0;color:var(--accent);font-size:.9375rem;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+  .pub-record-kind{padding-inline-start:.6rem;border-inline-start:1px solid var(--border-strong);color:var(--text-soft);font-size:.875rem;font-weight:600}
   .publications-page .pub-item{position:relative}
   .publication-anchor-compat{position:absolute;top:0;left:0;scroll-margin-top:var(--section-anchor-offset)}
   .pub-meta{display:grid;gap:.5rem;min-width:0}
@@ -107,23 +110,22 @@ page_effects: true
   .pub-marker-label{color:var(--accent);font-size:.9rem;font-weight:700;line-height:1.4}
   .pub-marker-title{margin:0;color:var(--text-title);font-size:1.0625rem;line-height:1.4}
   .pub-marker-year{color:var(--text-soft);font-size:.9375rem;font-weight:700}
-  .bibtex-modal[hidden]{display:none}
-  .bibtex-modal{position:fixed;inset:0;z-index:40}
-  .bibtex-backdrop{position:absolute;inset:0;background:rgba(11,16,30,.54)}
-  .bibtex-dialog{position:relative;display:grid;gap:.9rem;max-width:min(92vw,760px);margin:8vh auto 0;padding:1.2rem;background:var(--bg-card-strong);box-shadow:0 28px 76px rgba(11,16,30,.2), inset 0 0 0 1px rgba(17,32,51,.1);border-radius:18px}
+  body.page-publications.bibtex-open{overflow:hidden}
+  .bibtex-dialog{gap:.9rem;width:min(calc(100% - 1.5rem),760px);max-height:calc(100dvh - max(1rem,env(safe-area-inset-top)) - max(1rem,env(safe-area-inset-bottom)));margin:auto;padding:1.2rem;overflow:auto;overscroll-behavior:contain;border:0;border-radius:12px;background:var(--bg-card-strong);color:var(--text-title);box-shadow:0 28px 76px rgba(11,16,30,.2)}
+  .bibtex-dialog[open]{display:grid}
+  .bibtex-dialog::backdrop{background:rgba(11,16,30,.54)}
   .bibtex-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
   .bibtex-dialog-head h3{margin:0;font-size:1.08rem}
   .bibtex-close{min-height:44px;padding:.55rem .85rem;border:1px solid var(--border-soft);border-radius:8px;background:#f7f8fa;color:var(--text-title);font:700 .9375rem/1.4 var(--font-body);cursor:pointer}
-  .bibtex-code{margin:0;padding:1rem;overflow:auto;border-radius:8px;background:#f7f8fa;color:var(--text-title);font:500 .9375rem/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+  .bibtex-code{max-height:min(48dvh,420px);margin:0;padding:1rem;overflow:auto;border-radius:8px;background:#f7f8fa;color:var(--text-title);font:500 .9375rem/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
   .bibtex-dialog-actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end}
   .bibtex-copy-state{margin:0;color:var(--text-title);font-size:.9375rem}
   .pub-lead{animation:none}
   .pub-empty{padding:1rem 0;border-top:1px solid var(--border-soft);color:var(--text-soft)}
-  @media (max-width:1100px){
+  @media (max-width:900px){
     body.page-publications .pub-summary.pub-jump{grid-template-columns:repeat(2,minmax(0,1fr))}
   }
   @media (max-width:980px){
-    .page-publications .pub-lead{gap:1rem}
     body.page-publications .pub-summary.pub-jump .pub-summary-item{grid-template-columns:minmax(0,1fr) auto;align-items:center}
     body.page-publications .pub-item{grid-template-columns:minmax(0,1fr)}
     .pub-image,.pub-marker{grid-column:1;grid-row:auto;margin-top:.25rem}
@@ -132,15 +134,15 @@ page_effects: true
     .pub-tools{grid-template-columns:minmax(0,1fr);gap:.5rem}
   }
   @media (max-width:640px){
-    body.page-publications .publications-page{gap:1rem}
-    .page-publications .pub-lead{grid-template-columns:minmax(0,1fr)}
     body.page-publications .pub-summary.pub-jump{grid-template-columns:minmax(0,1fr);gap:0}
     body.page-publications .pub-summary.pub-jump .pub-summary-item{grid-template-columns:minmax(0,1fr) auto;gap:.75rem;align-items:center;padding:.4rem 0;border-bottom-width:1px}
     .pub-summary-item > span{font-size:.875rem;line-height:1.4}
     .pub-summary-item strong{font-size:1rem;white-space:nowrap}
     .pub-tool-meta{min-height:24px}
     .pub-section-head{padding-top:.5rem}
-    .pub-scholar-panel{max-width:none;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .75rem;padding:.65rem .9rem}
+    .pub-scholar-panel{grid-template-columns:minmax(0,1fr) auto;gap:.25rem .85rem;justify-self:stretch}
+    .pub-scholar-stats{grid-column:1/-1}
+    .pub-scholar-link{grid-column:2;grid-row:1;justify-self:end}
     .pub-scholar-stats{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
     .pub-scholar-stat{display:flex;align-items:baseline;gap:.4rem}
     .pub-scholar-stat-label{font-size:.875rem}
@@ -151,8 +153,7 @@ page_effects: true
     .pub-meta-label{font-size:.875rem}
     .pub-actions{gap:.5rem}
     .pub-image img{max-height:180px}
-    .bibtex-dialog{max-width:calc(100vw - 1rem);max-height:calc(100dvh - 1.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));margin:max(.75rem,env(safe-area-inset-top)) auto 0;padding:1rem;overflow:auto}
-    .bibtex-code{max-height:min(48dvh,420px)}
+    .bibtex-dialog{padding:1rem}
   }
   @media (max-width:480px){
     .pub-search{padding:.65rem .75rem}
@@ -168,9 +169,9 @@ page_effects: true
 {% assign scholar_metrics = site.data['google-scholar-metrics'] %}
 
 <div class="publications-page" data-publications-root>
-  <section class="page-lead pub-lead">
+  <section class="page-lead mobility-archive-lead pub-lead" aria-labelledby="publications-title">
     <div class="page-lead-copy pub-lead-copy">
-      <h1>Publications</h1>
+      <h1 id="publications-title">Publications</h1>
     </div>
     <article class="pub-scholar-panel pub-scholar-panel--overview" data-scholar-card>
       <span class="pub-scholar-label">Google Scholar</span>
@@ -190,6 +191,7 @@ page_effects: true
   </section>
 
   <section class="pub-tools" aria-label="Publication tools">
+    <noscript><p class="pub-noscript">Use your browser's Find command to search this archive.</p></noscript>
     <div class="pub-search-wrap">
       <label class="pub-search">
         <span>Search</span>
@@ -227,7 +229,7 @@ page_effects: true
       {% assign publication_scholar_url = item.scholar_url | default: fulltext.scholar_url %}
       <article class="pub-item{% unless item.image and item.image != '' %} pub-item-text{% endunless %}" id="publication-{{ item.id | escape }}" data-publication-item data-search="{{ item.search_terms | escape }}" data-short-title="{{ visual.short_title | default: item.title | escape }}">
         <span class="publication-anchor-compat" id="publication-record-{{ legacy_record_index }}" aria-hidden="true"></span>
-        <p class="pub-record-year">{{ item.year }}</p>
+        <p class="pub-record-year">{{ item.year }} <span class="pub-record-kind">{% if section.key contains 'journals' %}Journal article{% else %}Conference paper{% endif %}</span></p>
         <h3>{% if fulltext %}<a href="{{ fulltext.path | relative_url }}">{{ item.title | escape }}</a>{% else %}{{ item.title | escape }}{% endif %}</h3>
         <div class="pub-meta">
           <div class="pub-meta-row">
@@ -331,20 +333,17 @@ page_effects: true
     </a>
   </nav>
 
-  <div class="bibtex-modal" id="bibtex-modal" hidden>
-    <div class="bibtex-backdrop" data-bibtex-close></div>
-    <div class="bibtex-dialog" role="dialog" aria-modal="true" aria-labelledby="bibtex-title" tabindex="-1">
-      <div class="bibtex-dialog-head">
-        <h3 id="bibtex-title">BibTeX</h3>
-        <button class="bibtex-close" type="button" data-bibtex-close>Close</button>
-      </div>
-      <pre class="bibtex-code" id="bibtex-content"></pre>
-      <div class="bibtex-dialog-actions">
-        <p class="bibtex-copy-state" id="bibtex-copy-state" role="status" aria-live="polite">Ready to copy.</p>
-        <button class="pub-action" id="bibtex-copy-button" type="button">Copy BibTeX</button>
-      </div>
+  <dialog class="bibtex-dialog" id="bibtex-modal" aria-labelledby="bibtex-title">
+    <div class="bibtex-dialog-head">
+      <h3 id="bibtex-title">BibTeX</h3>
+      <button class="bibtex-close" type="button" data-bibtex-close>Close</button>
     </div>
-  </div>
+    <pre class="bibtex-code" id="bibtex-content"></pre>
+    <div class="bibtex-dialog-actions">
+      <p class="bibtex-copy-state" id="bibtex-copy-state" role="status" aria-live="polite">Ready to copy.</p>
+      <button class="pub-action" id="bibtex-copy-button" type="button">Copy BibTeX</button>
+    </div>
+  </dialog>
 
   {% for section in publication_archive.sections %}
     {% for item in section.items %}
@@ -357,13 +356,11 @@ page_effects: true
 
 <script>
   document.addEventListener('DOMContentLoaded', function () {
-    var modal = document.getElementById('bibtex-modal');
+    var dialog = document.getElementById('bibtex-modal');
     var content = document.getElementById('bibtex-content');
     var copyState = document.getElementById('bibtex-copy-state');
     var copyButton = document.getElementById('bibtex-copy-button');
-    if (!modal || !content || !copyButton) return;
-    var dialog = modal.querySelector('[role="dialog"]');
-    if (!dialog) return;
+    if (!dialog || typeof dialog.showModal !== 'function' || !content || !copyState || !copyButton) return;
     var returnFocus = null;
 
     function focusableControls() {
@@ -374,17 +371,21 @@ page_effects: true
     }
 
     function closeModal() {
-      if (modal.hidden) return;
-      modal.hidden = true;
+      if (!dialog.open) return;
+      dialog.close();
+      document.body.classList.remove('bibtex-open');
       copyState.textContent = 'Ready to copy.';
-      if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+      if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
       returnFocus = null;
     }
 
-    function openModal(text) {
-      if (modal.hidden) returnFocus = document.activeElement;
+    function openModal(text, trigger) {
       content.textContent = text.trim();
-      modal.hidden = false;
+      if (!dialog.open) {
+        returnFocus = trigger;
+        dialog.showModal();
+        document.body.classList.add('bibtex-open');
+      }
       (focusableControls()[0] || dialog).focus();
     }
 
@@ -396,17 +397,27 @@ page_effects: true
 
       var inlineContent = button.getAttribute('data-bibtex-content');
       if (inlineContent) {
-        openModal(inlineContent);
+        openModal(inlineContent, button);
         return;
       }
 
       var source = document.getElementById(button.getAttribute('data-bibtex-target'));
       if (!source) return;
-      openModal(source.textContent);
+      openModal(source.textContent, button);
     });
 
-    modal.querySelectorAll('[data-bibtex-close]').forEach(function (button) {
+    dialog.querySelectorAll('[data-bibtex-close]').forEach(function (button) {
       button.addEventListener('click', closeModal);
+    });
+    dialog.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      closeModal();
+    });
+    dialog.addEventListener('click', function (event) {
+      if (event.target !== dialog) return;
+      var rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right ||
+          event.clientY < rect.top || event.clientY > rect.bottom) closeModal();
     });
 
     copyButton.addEventListener('click', async function () {
@@ -419,7 +430,7 @@ page_effects: true
     });
 
     document.addEventListener('keydown', function (event) {
-      if (modal.hidden) return;
+      if (!dialog.open) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         closeModal();
