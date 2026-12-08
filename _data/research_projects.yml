@@ -4,6 +4,7 @@
   question: How can surrounding vehicle motion be anticipated?
   role: First author
   approach: Temporal graph cross attention models vehicle interactions for front-vehicle trajectory prediction.
+  approach_diagram: tgca
 - publication_id: ufrVoPGSRksC
   group: related
   area: Energy forecasting

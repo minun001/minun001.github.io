@@ -55,7 +55,7 @@
 
 .mobility-site:is(.page-home,.page-research) .page { padding: 0; }
 .mobility-site:is(.page-home,.page-research) .page > .site-shell { width: 100%; }
-.mobility-site:is(.page-home,.page-research) :is(section,[id="research-directions"]) { scroll-margin-top: calc(var(--header-height) + 1rem); }
+.mobility-site:is(.page-home,.page-research) :is(section,[id="research-directions"],[id="research-vision"]) { scroll-margin-top: calc(var(--header-height) + 1rem); }
 .mobility-site .mobility-kicker {
   margin: 0 0 .85rem;
   color: var(--text-soft);
@@ -188,17 +188,7 @@
   @keyframes mobility-image-in { from { opacity: .8; } to { opacity: 1; } }
 }
 
-.mobility-vision {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, .72fr);
-  align-items: end;
-  gap: clamp(1.25rem, 4vw, 5rem);
-  padding-block: var(--mobility-space);
-}
-.mobility-vision h2 { text-wrap: wrap; font-size: clamp(2rem, 4.25vw, 3.85rem); }
-.mobility-vision h2 span { color: #365f93; }
-.mobility-vision > p { max-width: 35ch; margin: 0; font-size: var(--lead-size); line-height: 1.6; }
-.mobility-directions { padding-block: 1.5rem var(--mobility-space); border-top: 1px solid var(--mobility-line); }
+.mobility-directions { padding-block: clamp(2.25rem, 5.2vw, 4.25rem) var(--mobility-space); }
 .mobility-directions-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
@@ -283,6 +273,72 @@
 .mobility-research .research-project-method dt { font-weight: 800; color: var(--text-title); }
 .mobility-research .research-project-method dd { margin: .1rem 0 0; }
 .mobility-research :is(.research-project-area,.research-project-source,.research-project-status) { margin: .25rem 0; color: var(--text-soft); font-size: .9375rem; }
+.tgca-approach {
+  margin: .45rem 0 .15rem;
+  padding: clamp(.65rem, 1.7vw, 1rem);
+  border: 1px solid var(--mobility-line);
+  border-radius: 6px;
+  background: var(--mobility-paper);
+}
+.tgca-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 0 0 .55rem;
+  padding: 0;
+  list-style: none;
+}
+.tgca-steps li {
+  min-width: 0;
+  border-top: 1px solid #a9bed7;
+  padding-top: .4rem;
+  color: var(--text-title);
+  font-size: .8125rem;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.tgca-steps span {
+  display: block;
+  margin-bottom: .1rem;
+  color: #365f93;
+  font-size: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+.tgca-paths { display: block; width: 100%; height: auto; }
+.tgca-diagram-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .3rem .6rem;
+  margin-top: .25rem;
+}
+.tgca-legend { display: flex; flex-wrap: wrap; gap: .15rem .75rem; color: var(--text-body); font-size: .8125rem; }
+.tgca-legend span::before {
+  content: "";
+  display: inline-block;
+  width: .85rem;
+  margin-right: .3rem;
+  border-top: 2px solid #344258;
+  vertical-align: .2em;
+}
+.tgca-legend span:last-child::before { border-color: var(--mobility-blue); border-top-style: dashed; }
+.tgca-play {
+  min-height: 44px;
+  padding: .35rem .65rem;
+  border: 1px solid #a9bed7;
+  border-radius: 4px;
+  color: #214c80;
+  background: #fff;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tgca-play:hover { background: #e6eef8; }
+.tgca-play:focus-visible { outline: 2px solid #214c80; outline-offset: 2px; }
+.tgca-approach figcaption { margin-top: .25rem; color: var(--text-soft); font-size: .8125rem; }
 .mobility-chapter--traffic { background: var(--mobility-paper); }
 .mobility-chapter--traffic header { max-width: 53rem; }
 .mobility-chapter--traffic .mobility-chapter-art { margin-top: clamp(1.5rem, 4vw, 3rem); }
@@ -311,10 +367,9 @@
   .mobility-hero-description { margin-top: 1rem; }
   .mobility-hero-affiliation { margin-top: 1rem; }
   .mobility-actions { margin-top: 1.25rem; }
-  .mobility-vision, .mobility-feature-layout, .mobility-updates-layout, .mobility-connect-layout,
+  .mobility-feature-layout, .mobility-updates-layout, .mobility-connect-layout,
   .mobility-chapter-split, .mobility-site .mobility-chapter--vla .mobility-chapter-split,
   .mobility-chapter-note, .mobility-gallery-layout, .mobility-research .research-project { grid-template-columns: minmax(0, 1fr); }
-  .mobility-vision > p { max-width: 53ch; }
   .mobility-research .research-project { gap: 1rem; }
   .mobility-research .research-project-figure img { max-height: none; }
   .mobility-chapter-note { margin-top: .9rem; }

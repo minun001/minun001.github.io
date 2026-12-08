@@ -20,7 +20,16 @@
     {% else %}
     <dl class="research-project-method">
       <div><dt>Question</dt><dd>{{ include.project.question | escape }}</dd></div>
-      <div><dt>Approach</dt><dd>{{ include.project.approach | escape }}</dd></div>
+      <div>
+        <dt>Approach</dt>
+        <dd>
+          {% if include.project.approach_diagram == 'tgca' %}
+            {% include tgca-approach.html %}
+          {% else %}
+            {{ include.project.approach | escape }}
+          {% endif %}
+        </dd>
+      </div>
       {% if include.project.role %}<div><dt>Role</dt><dd>{{ include.project.role | escape }}</dd></div>{% endif %}
     </dl>
     {% endif %}

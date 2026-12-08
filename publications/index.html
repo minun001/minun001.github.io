@@ -227,6 +227,14 @@ mobility_design: true
       {% assign fulltext = site.data.publication_fulltexts[item.id] %}
       {% assign display_venue = fulltext.conference | default: item.venue %}
       {% assign publication_scholar_url = item.scholar_url | default: fulltext.scholar_url %}
+      {% assign has_verified_citations = false %}
+      {% assign has_citation_link = false %}
+      {% if item.citation_source == 'scholar' and item.citation_count != nil %}
+        {% assign has_verified_citations = true %}
+        {% if item.scholar_url and item.scholar_url != '' %}
+          {% assign has_citation_link = true %}
+        {% endif %}
+      {% endif %}
       <article class="pub-item{% unless item.image and item.image != '' %} pub-item-text{% endunless %}" id="publication-{{ item.id | escape }}" data-publication-item data-search="{{ item.search_terms | escape }}" data-short-title="{{ visual.short_title | default: item.title | escape }}">
         <span class="publication-anchor-compat" id="publication-record-{{ legacy_record_index }}" aria-hidden="true"></span>
         <p class="pub-record-year">{{ item.year }} <span class="pub-record-kind">{% if section.key contains 'journals' %}Journal article{% else %}Conference paper{% endif %}</span></p>
@@ -262,12 +270,10 @@ mobility_design: true
           <div class="pub-meta-row" data-publication-citations>
             <span class="pub-meta-label">Citations</span>
             <span class="pub-meta-value">
-              {% if item.citation_source == 'scholar' and item.citation_count != nil %}
-                {% if item.scholar_url and item.scholar_url != '' %}
-              <a class="pub-citation-link" href="{{ item.scholar_url | escape }}" target="_blank" rel="noopener" aria-label="Cited by {{ item.citation_count }} on Google Scholar: {{ item.title | escape }}">Cited by <strong>{{ item.citation_count }}</strong></a>
-                {% else %}
+              {% if has_citation_link %}
+              <a class="pub-citation-link" href="{{ item.scholar_url | escape }}" target="_blank" rel="noopener" aria-label="Cited by {{ item.citation_count }} on Google Scholar: {{ item.title | escape }}">Cited by <strong>{{ item.citation_count }}</strong> on Scholar</a>
+              {% elsif has_verified_citations %}
               Cited by {{ item.citation_count }}
-                {% endif %}
               {% else %}
               <span class="pub-citation-unavailable">Not available</span>
               {% endif %}
@@ -296,8 +302,7 @@ mobility_design: true
           </a>
         </figure>
         {% endif %}
-        {% if item.doi or item.scholar_url or item.bibtex or fulltext %}
-        <div class="pub-actions">
+        {% capture publication_actions %}
           {% if fulltext %}
           <a class="pub-action" href="{{ fulltext.path | relative_url }}">Abstract and full paper</a>
           <a class="pub-action" href="{{ '/viewer/' | relative_url }}?paper={{ item.id | url_encode }}&amp;type=pdf">PDF</a>
@@ -305,13 +310,16 @@ mobility_design: true
           {% if item.doi and item.doi != '' %}
           <a class="pub-action" href="https://doi.org/{{ item.doi | escape }}" target="_blank" rel="noopener">Publisher</a>
           {% endif %}
-          {% if publication_scholar_url and publication_scholar_url != '' %}
+          {% if publication_scholar_url and publication_scholar_url != '' and has_citation_link == false %}
           <a class="pub-action" href="{{ publication_scholar_url | escape }}" target="_blank" rel="noopener">Google Scholar</a>
           {% endif %}
           {% if item.bibtex and section.key contains 'journals' %}
           <button class="pub-action" type="button" data-bibtex-target="bibtex-{{ item.id }}">Cite</button>
           {% endif %}
-        </div>
+        {% endcapture %}
+        {% assign publication_actions = publication_actions | strip %}
+        {% if publication_actions != '' %}
+        <div class="pub-actions">{{ publication_actions }}</div>
         {% endif %}
       </article>
       {% endfor %}

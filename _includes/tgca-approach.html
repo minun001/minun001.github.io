@@ -1,0 +1,30 @@
+{% assign tgca_forecast = 'M207 73 C271 73 260 33 329 33 H388' %}
+<figure class="tgca-approach" data-tgca-approach>
+  <ol class="tgca-steps" role="list" aria-label="Prediction steps">
+    <li><span aria-hidden="true">01</span>Observe motion</li>
+    <li><span aria-hidden="true">02</span>Model interactions</li>
+    <li><span aria-hidden="true">03</span>Predict the path</li>
+  </ol>
+  <svg class="tgca-paths" id="tgca-paths" viewBox="0 0 416 104" role="img" aria-labelledby="tgca-path-title" aria-describedby="tgca-path-description">
+    <title id="tgca-path-title">Observed and predicted vehicle paths</title>
+    <desc id="tgca-path-description">A solid line shows the front vehicle's past motion. From its last observed position, a dashed line shows a possible path into the adjacent lane.</desc>
+    <defs>
+      <mask id="tgca-forecast-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="416" height="104">
+        <path data-tgca-reveal d="{{ tgca_forecast }}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 1"/>
+      </mask>
+    </defs>
+    <rect x="1" y="12" width="414" height="82" rx="6" fill="#fff" stroke="#d6e0ec"/>
+    <path d="M2 53 H414 M207 13 V93" fill="none" stroke="#cad6e4" stroke-dasharray="7 7"/>
+    <path d="M28 73 H207" fill="none" stroke="#344258" stroke-width="3" stroke-linecap="round"/>
+    <g mask="url(#tgca-forecast-mask)">
+      <path d="{{ tgca_forecast }}" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>
+      <circle cx="388" cy="33" r="4" fill="#2563eb"/>
+    </g>
+    <circle cx="207" cy="73" r="4" fill="#344258"/>
+  </svg>
+  <div class="tgca-diagram-meta">
+    <div class="tgca-legend" aria-hidden="true"><span>Observed path</span><span>Predicted path</span></div>
+    <button class="tgca-play" type="button" aria-controls="tgca-paths" data-tgca-play hidden>Play trajectory</button>
+  </div>
+  <figcaption>Illustration only, not experimental data.</figcaption>
+</figure>
