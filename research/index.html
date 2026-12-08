@@ -7,6 +7,25 @@ mobility_design: true
 research_gallery: true
 page_effects: true
 ---
+<style>
+  #research-work .research-project {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .9rem;
+  }
+  #research-work .research-project-figure img { max-height: none; }
+  #research-work .research-project-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 1rem clamp(1.25rem, 4vw, 3.5rem);
+    align-items: start;
+    padding-top: .9rem;
+    border-top: 1px solid var(--mobility-line);
+  }
+  #research-work .research-project-source { margin-top: 0; }
+  @media (max-width: 760px) {
+    #research-work .research-project-copy { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
 {% assign directions = site.data.research_directions | where: 'group', 'primary' %}
 {% assign trajectory = directions | where: 'id', 'vehicle-behavior' | first %}
 {% assign traffic = directions | where: 'id', 'traffic-scenes' | first %}
@@ -46,11 +65,11 @@ page_effects: true
         </div>
         {% include research-chapter-art.html direction=trajectory sizes='(max-width: 860px) calc(100vw - 36px), 56vw' %}
       </div>
-      <section class="mobility-published-work" id="research-work" aria-labelledby="research-work-title">
+      <section class="mobility-published-work" id="research-work" aria-labelledby="research-work-title" data-top-clear-area>
         <p class="mobility-kicker" data-editorial-motion="kicker">Published research</p>
         <h3 id="research-work-title">Temporal graph cross-attention</h3>
         {% for project in primary_projects %}
-          {% include research-project-card.html project=project %}
+          {% include research-project-card.html project=project hide_road_illustration=true %}
         {% endfor %}
       </section>
     </section>

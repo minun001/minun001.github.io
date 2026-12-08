@@ -46,6 +46,17 @@ test('Research stays public without the removed simulation demo or its navigatio
   }
 });
 
+test('Selected work keeps the original paper figure and uses text in place of the mock road scene', () => {
+  const research = read('research/index.html');
+  const selected = research.split('id="research-work"')[1].split('</section>')[0];
+  const card = read('_includes/research-project-card.html');
+  assert.match(selected, /data-top-clear-area/);
+  assert.match(selected, /include research-project-card\.html project=project hide_road_illustration=true/);
+  assert.match(card, /approach_diagram == 'tgca' and include\.hide_road_illustration != true[\s\S]*?else %\}\s*\{\{ include\.project\.approach \| escape \}\}/);
+  assert.ok(card.indexOf('class="research-project-figure"') < card.indexOf('class="research-project-description"'));
+  assert.match(card, /class="research-project-figure"[^>]*type=figure[^>]*>\s*<img src="\{\{ project_visual\.preview \| default: project_paper\.image/);
+});
+
 test('Profile stays concise while existing research anchors and onward links remain intact', () => {
   const profile = read('profile/index.html');
   assert.match(profile, /id="profile-research"/);

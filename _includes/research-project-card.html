@@ -13,29 +13,33 @@
   </a>
   {% endif %}
   <div class="research-project-copy">
-    <p class="research-project-area">{{ include.project.area | escape }}</p>
-    <h3>{{ project_visual.short_title | default: project_paper.title | escape }}</h3>
-    {% if include.compact %}
-    <p>{{ project_paper.topic_copy | escape }}</p>
-    {% else %}
-    <dl class="research-project-method">
-      <div><dt>Question</dt><dd>{{ include.project.question | escape }}</dd></div>
-      <div>
-        <dt>Approach</dt>
-        <dd>
-          {% if include.project.approach_diagram == 'tgca' %}
-            {% include tgca-approach.html %}
-          {% else %}
-            {{ include.project.approach | escape }}
-          {% endif %}
-        </dd>
-      </div>
-      {% if include.project.role %}<div><dt>Role</dt><dd>{{ include.project.role | escape }}</dd></div>{% endif %}
-    </dl>
-    {% endif %}
-    <p class="research-project-source">{{ project_paper.venue | escape }} &middot; {{ project_paper.year }}</p>
-    <p class="research-project-status">{{ project_paper.details | escape }}</p>
-    <a class="research-chapter-link" href="{{ '/publications/' | relative_url }}#publication-{{ project_paper.id | escape }}">View publication <span aria-hidden="true">&#8594;</span></a>
+    <div class="research-project-description">
+      <p class="research-project-area">{{ include.project.area | escape }}</p>
+      <h3>{{ project_visual.short_title | default: project_paper.title | escape }}</h3>
+      {% if include.compact %}
+      <p>{{ project_paper.topic_copy | escape }}</p>
+      {% else %}
+      <dl class="research-project-method">
+        <div><dt>Question</dt><dd>{{ include.project.question | escape }}</dd></div>
+        <div>
+          <dt>Approach</dt>
+          <dd>
+            {% if include.project.approach_diagram == 'tgca' and include.hide_road_illustration != true %}
+              {% include tgca-approach.html %}
+            {% else %}
+              {{ include.project.approach | escape }}
+            {% endif %}
+          </dd>
+        </div>
+        {% if include.project.role %}<div><dt>Role</dt><dd>{{ include.project.role | escape }}</dd></div>{% endif %}
+      </dl>
+      {% endif %}
+    </div>
+    <div class="research-project-reference">
+      <p class="research-project-source">{{ project_paper.venue | escape }} &middot; {{ project_paper.year }}</p>
+      <p class="research-project-status">{{ project_paper.details | escape }}</p>
+      <a class="research-chapter-link" href="{{ '/publications/' | relative_url }}#publication-{{ project_paper.id | escape }}">View publication <span aria-hidden="true">&#8594;</span></a>
+    </div>
   </div>
 </article>
 {% endif %}
