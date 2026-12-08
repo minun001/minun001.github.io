@@ -305,7 +305,7 @@ page_effects: true
             </header>
             <div class="profile-section-content">
               {% assign primary_directions = site.data.research_directions | where: 'group', 'primary' %}
-              <ul class="profile-research-summary">
+              <ul class="profile-research-summary" data-editorial-motion="sequence">
                 {% for direction in primary_directions %}
                 <li><strong>{{ direction.title | escape }}</strong>{{ direction.summary | escape }}</li>
                 {% endfor %}
@@ -432,7 +432,7 @@ page_effects: true
               <h2 id="profile-awards-title" data-editorial-motion="rule">Selected honors and awards</h2>
             </header>
             <div class="profile-section-content">
-              <ul class="about-list">
+              <ul class="about-list" data-editorial-motion="sequence">
                 <li>National Outstanding Scholarship in Science and Engineering, Korea (Dec. 2025)</li>
                 <li>Grand Prize, 2024 Portfolio (Capstone) Competition, Soonchunhyang University SW Venture Startup Academy Center (Nov. 2024)</li>
                 <li>Silver Medal, 2024 SCHU AI-SW Festival, Soonchunhyang University Department of AI and Big Data (Nov. 2024)</li>

@@ -9,6 +9,7 @@
     const next = root.querySelector("[data-research-next]");
     const toggle = root.querySelector("[data-research-toggle]");
     const status = root.querySelector("[data-research-status]");
+    const progress = root.querySelector("[data-research-progress]");
     if (slides.length < 2 || dots.length !== slides.length || !controls || !previous || !next || !toggle || !status) return;
     const pauseIcon = toggle.querySelector("[data-research-pause-icon]");
     const playIcon = toggle.querySelector("[data-research-play-icon]");
@@ -21,6 +22,7 @@
     const imagePromises = new WeakMap();
     let current = Math.max(0, slides.findIndex((slide) => !slide.hidden));
     let timer = null;
+    let progressAnimation = null;
     let userPaused = false;
     let focusPaused = false;
     let pointerPaused = false;
@@ -33,6 +35,8 @@
     function stopTimer() {
       if (timer !== null) window.clearTimeout(timer);
       timer = null;
+      progressAnimation?.cancel();
+      progressAnimation = null;
     }
 
     function wantsRotation() {
@@ -67,6 +71,12 @@
       if (!wantsRotation() || pointerPaused || document.hidden || !inView || suspended || loading || nextAvailable() === current) return;
       preloadNext();
       timer = window.setTimeout(() => showSlide(nextAvailable(), false), interval);
+      if (typeof progress?.animate === "function") {
+        progressAnimation = progress.animate(
+          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+          { duration: interval, easing: "linear", fill: "both" }
+        );
+      }
     }
 
     function readyImage(index) {

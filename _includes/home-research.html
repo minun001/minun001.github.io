@@ -11,7 +11,7 @@
   <section class="mobility-hero" id="home-overview" aria-labelledby="research-title">
     <div class="mobility-shell mobility-hero-content">
       <p class="mobility-kicker" data-editorial-motion="kicker">VLA &middot; Autonomous Driving</p>
-      <h1 id="research-title">AI for<br> Intelligent Mobility.</h1>
+      <h1 id="research-title" data-editorial-motion="copy">AI for<br> Intelligent Mobility.</h1>
       <p class="mobility-hero-description">Anticipating vehicle behavior, understanding traffic scenes, and connecting perception to driving decisions.</p>
       <p class="mobility-hero-affiliation"><strong>Hyunsik Min</strong><span>M.S. Student, Hanyang University</span></p>
       <div class="mobility-actions">
@@ -43,7 +43,7 @@
           <img src="{{ direction.image | relative_url }}" srcset="{{ direction.image_small | relative_url }} 480w, {{ direction.image | relative_url }} 960w" sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1100px) 55vw, 680px" alt="{{ direction.alt | escape }}" width="960" height="640" loading="lazy" decoding="async">
         </figure>
         {% endunless %}
-        <div class="mobility-direction-copy">
+        <div class="mobility-direction-copy" data-editorial-motion="copy">
           <p class="mobility-kicker">{{ direction.question | escape }}</p>
           <h3><a href="{{ '/research/' | relative_url }}#{{ direction.id | escape }}">{{ direction.home_title | escape }}</a></h3>
           <p>{{ direction.home_summary | escape }}</p>

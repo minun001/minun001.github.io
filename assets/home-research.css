@@ -8,6 +8,7 @@
 .research-carousel-slide figcaption strong{font-size:1.0625rem;line-height:1.4;color:var(--text-title)}
 .research-carousel-slide figcaption span{font-size:.9375rem;line-height:1.6;color:var(--text-body)}
 .research-carousel-slide.is-entering{animation:research-slide-reveal .32s ease-out}
+.research-carousel-progress{position:absolute;inset:auto 0 0;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;pointer-events:none}
 .research-carousel-controls{display:flex;justify-content:space-between;align-items:center;gap:.4rem;min-height:52px;padding:.25rem .65rem;border-top:1px solid var(--border-soft);background:#fff}
 .research-carousel button{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:transparent;color:var(--accent);cursor:pointer}
 .research-carousel button:focus-visible{outline:3px solid #3674af;outline-offset:1px}
@@ -24,4 +25,4 @@
 .research-carousel-status{position:absolute;width:1px;height:1px;padding:0;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @keyframes research-slide-reveal{from{opacity:.45}to{opacity:1}}
 @media(max-width:600px){.research-carousel-slide figcaption{min-height:110px;padding:.9rem 1rem}.research-carousel-controls{padding-inline:.35rem}.research-carousel-dots button{width:28px}}
-@media(prefers-reduced-motion:reduce){.research-carousel-slide.is-entering{animation:none}}
+@media(prefers-reduced-motion:reduce){.research-carousel-slide.is-entering{animation:none}.research-carousel-progress{display:none}}

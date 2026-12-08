@@ -205,7 +205,7 @@ mobility_design: true
     </div>
   </section>
 
-  <nav class="pub-summary pub-jump page-index" aria-label="Jump to publication type">
+  <nav class="pub-summary pub-jump page-index" aria-label="Jump to publication type" data-editorial-motion="totals">
     {% for section in publication_archive.sections %}
     <a class="pub-summary-item" href="#{{ section.key }}" data-publication-summary="{{ section.key }}">
       <span>{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</span>

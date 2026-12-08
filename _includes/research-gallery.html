@@ -6,6 +6,7 @@
       <figcaption><small>{{ slide.category | escape }}</small><strong>{{ slide.title | escape }}</strong><span>{{ slide.summary | escape }}</span></figcaption>
     </figure>
     {% endfor %}
+    <span class="research-carousel-progress" data-research-progress aria-hidden="true"></span>
     <button class="research-carousel-toggle" type="button" data-research-toggle aria-label="Pause automatic slides" hidden>
       <svg data-research-pause-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12M16 6v12"/></svg>
       <svg data-research-play-icon viewBox="0 0 24 24" aria-hidden="true" hidden><path d="m9 5 10 7-10 7Z"/></svg>

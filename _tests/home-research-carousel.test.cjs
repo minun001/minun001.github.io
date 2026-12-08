@@ -34,7 +34,7 @@ test("Research gallery slides have distinct responsive WebP assets and meaningfu
 
 test("Home has one cinematic lead and Research owns the single automatic gallery", () => {
   const hero = homeTemplate.split('<section class="mobility-hero"')[1].split("</section>")[0];
-  assert.match(hero, /<h1 id="research-title">AI for<br>\s*Intelligent Mobility\.<\/h1>/);
+  assert.match(hero, /<h1 id="research-title"[^>]*>AI for<br>\s*Intelligent Mobility\.<\/h1>/);
   assert.match(hero, /VLA &middot; Autonomous Driving/);
   assert.match(hero, /Hyunsik Min[^<]*<\/strong><span>M\.S\. Student, Hanyang University/);
   assert.match(hero, /\/research\/' \| relative_url \}\}">Explore Research/);
@@ -50,6 +50,7 @@ test("Home has one cinematic lead and Research owns the single automatic gallery
   assert.match(researchTemplate, /include research-gallery\.html/);
   assert.equal((galleryTemplate.match(/data-research-carousel/g) || []).length, 1);
   assert.match(galleryTemplate, /data-research-carousel data-interval="7000"/);
+  assert.match(galleryTemplate, /data-research-progress aria-hidden="true"/);
   assert.match(galleryTemplate, /for slide in site\.data\.research_slides/);
   assert.match(galleryTemplate, /unless forloop\.first %\} hidden/);
   assert.match(galleryTemplate, /slide\.alt \| escape[^>]*loading="lazy"/);
@@ -99,7 +100,7 @@ class Element {
   removeAttribute(name) { this.attributes.delete(name); }
 }
 
-function fixture({ reduced = false, count = 5, broken = [], deferred = new Map(), missingControl = false, initialIntersection = 0.75 } = {}) {
+function fixture({ reduced = false, count = 5, broken = [], deferred = new Map(), missingControl = false, initialIntersection = 0.75, supportsProgress = true } = {}) {
   const root = new Element();
   root.dataset.interval = "7000";
   const slides = Array.from({ length: count }, (_, index) => {
@@ -115,6 +116,16 @@ function fixture({ reduced = false, count = 5, broken = [], deferred = new Map()
   const dots = slides.map(() => new Element());
   root.children.set("[data-research-slide]", slides);
   root.children.set("[data-research-dot]", dots);
+  const progress = new Element();
+  const progressRuns = [];
+  if (supportsProgress) {
+    progress.animate = (frames, options) => {
+      const run = { frames, options, canceled: false, cancel() { this.canceled = true; } };
+      progressRuns.push(run);
+      return run;
+    };
+  }
+  root.children.set("[data-research-progress]", progress);
   for (const name of ["controls", "prev", "next", "toggle", "status"]) {
     if (missingControl && name === "next") continue;
     root.children.set(`[data-research-${name}]`, new Element());
@@ -154,7 +165,7 @@ function fixture({ reduced = false, count = 5, broken = [], deferred = new Map()
     await flush();
   };
   const button = (name) => root.querySelector(`[data-research-${name}]`);
-  return { root, slides, dots, controls, toggle, document, window, motion, timers, visible, flush, tick, button, intersect };
+  return { root, slides, dots, controls, toggle, document, window, motion, timers, progressRuns, visible, flush, tick, button, intersect };
 }
 
 test("offscreen galleries do not preload unseen slides before or below the visibility threshold", () => {
@@ -180,6 +191,39 @@ test("autoplay advances every seven seconds, wraps and stays silent", async () =
   assert.equal(f.button("status").textContent, "");
   assert.equal(f.dots[0].attributes.get("aria-current"), "true");
   assert.equal(f.slides.filter((slide) => !slide.hidden).length, 1);
+});
+
+test("the progress line runs on the actual rotation timer and stops with it", async () => {
+  const f = fixture({ initialIntersection: null });
+  assert.equal(f.progressRuns.length, 0);
+  f.intersect(0.5);
+  const first = f.progressRuns[0];
+  assert.equal(first.options.duration, 7000);
+  assert.equal(first.frames[0].transform, "scaleX(0)");
+  assert.equal(first.frames[1].transform, "scaleX(1)");
+  await f.tick();
+  assert.equal(f.visible(), 1);
+  assert.equal(first.canceled, true);
+  assert.equal(f.progressRuns.length, 2);
+
+  f.document.hidden = true;
+  f.document.emit("visibilitychange");
+  assert.equal(f.progressRuns[1].canceled, true);
+  assert.equal(f.timers.size, 0);
+  f.document.hidden = false;
+  f.document.emit("visibilitychange");
+  assert.equal(f.progressRuns.length, 3);
+  f.motion.matches = true;
+  f.motion.emit("change");
+  assert.equal(f.progressRuns[2].canceled, true);
+  assert.equal(f.timers.size, 0);
+});
+
+test("automatic slides still work without a progress animation API", async () => {
+  const f = fixture({ supportsProgress: false });
+  await f.tick();
+  assert.equal(f.visible(), 1);
+  assert.equal(f.progressRuns.length, 0);
 });
 
 test("a fresh page starts autoplay without a Play click or a previous manual pause", async () => {

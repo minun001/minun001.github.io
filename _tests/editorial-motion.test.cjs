@@ -158,3 +158,15 @@ test('The motion layer is scoped to all five public pages and keeps existing eff
   assert.match(read('_includes/tgca-approach.html'), /data-editorial-motion="sequence"[\s\S]*data-tgca-play hidden/);
   assert.doesNotMatch(read('news/index.html'), /<img\b/);
 });
+
+test('New entry accents are attached to existing content rather than extra figures or controls', () => {
+  const css = read('assets/editorial-motion.css');
+  const animated = css.split('@media (prefers-reduced-motion: no-preference)')[1];
+  assert.match(read('_includes/home-research.html'), /class="mobility-direction-copy" data-editorial-motion="copy"/);
+  assert.match(read('profile/index.html'), /class="profile-research-summary" data-editorial-motion="sequence"/);
+  assert.match(read('profile/index.html'), /class="about-list" data-editorial-motion="sequence"/);
+  assert.match(read('publications/index.html'), /class="pub-summary pub-jump page-index"[^>]+data-editorial-motion="totals"/);
+  const news = read('news/index.html');
+  assert.equal((news.match(/<h2 data-editorial-motion="year">/g) || []).length, (news.match(/class="news-year-head"/g) || []).length);
+  for (const effect of ['copy', 'totals', 'year']) assert.ok(animated.includes(`data-editorial-motion="${effect}"`));
+});
