@@ -8,76 +8,123 @@ const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
 const script = read('assets/tgca-approach.js');
 
 function setup({ reduced = false, canAnimate = true } = {}) {
-  const calls = [];
-  let onClick;
-  let onChange;
+  const frames = new Map();
+  const attributes = new Map([['data-near-y', '133'], ['data-far-y', '79'], ['y', '0']]);
+  const sceneEvents = {};
+  const buttonEvents = {};
+  const docEvents = {};
+  const winEvents = {};
+  let nextFrame = 0;
   const play = {
     hidden: true,
-    addEventListener: (type, fn) => { if (type === 'click') onClick = fn; },
+    addEventListener: (type, fn) => { buttonEvents[type] = fn; },
   };
-  const reveal = canAnimate ? {
-    animate(frames, timing) {
-      const call = { frames, timing, cancelled: false };
-      calls.push(call);
-      return { cancel: () => { call.cancelled = true; } };
-    },
-  } : {};
+  const reveal = {
+    getAttribute: (name) => attributes.get(name) ?? null,
+    setAttribute: (name, value) => attributes.set(name, value),
+  };
   const motion = {
     matches: reduced,
-    addEventListener: (type, fn) => { if (type === 'change') onChange = fn; },
+    addEventListener: (type, fn) => { if (type === 'change') winEvents.motionChange = fn; },
   };
   const diagram = {
     querySelector: (selector) => ({
       '[data-tgca-play]': play,
+      '[data-tgca-scene]': { addEventListener: (type, fn) => { sceneEvents[type] = fn; } },
       '[data-tgca-reveal]': reveal,
     })[selector],
+    setAttribute: (name, value) => attributes.set(name, value),
+    removeAttribute: (name) => attributes.delete(name),
   };
-  runInNewContext(script, {
-    document: { querySelector: (selector) => selector === '[data-tgca-approach]' ? diagram : null },
-    window: { matchMedia: () => motion },
-  });
+  const document = {
+    hidden: false,
+    querySelector: (selector) => selector === '[data-tgca-approach]' ? diagram : null,
+    addEventListener: (type, fn) => { docEvents[type] = fn; },
+  };
+  const window = {
+    matchMedia: () => motion,
+    addEventListener: (type, fn) => { winEvents[type] = fn; },
+    requestAnimationFrame: canAnimate ? (fn) => { const id = ++nextFrame; frames.set(id, fn); return id; } : undefined,
+    cancelAnimationFrame: (id) => frames.delete(id),
+  };
+  runInNewContext(script, { document, window });
   return {
     play,
-    calls,
-    click: () => onClick?.(),
-    setReduced: (value) => { motion.matches = value; onChange?.(); },
+    frames,
+    clip: () => Number(attributes.get('y')),
+    playing: () => attributes.has('data-tgca-playing'),
+    click: () => buttonEvents.click?.(),
+    enter: () => sceneEvents['editorial-motion-enter']?.(),
+    draw(time) {
+      const scheduled = [...frames.values()];
+      frames.clear();
+      for (const draw of scheduled) draw(time);
+    },
+    setReduced: (value) => { motion.matches = value; winEvents.motionChange?.(); },
+    hidePage: () => winEvents.pagehide?.(),
   };
 }
 
-test('TGCA draws the forecast only on request and allows a clean replay', () => {
-  const { play, calls, click } = setup();
-  assert.equal(play.hidden, false);
-  assert.equal(calls.length, 0);
-  click();
-  assert.equal(calls[0].frames[0].strokeDashoffset, '1');
-  assert.equal(calls[0].frames[1].strokeDashoffset, '0');
-  assert.ok(calls[0].timing.duration < 1000);
-  click();
-  assert.equal(calls.length, 2);
-  assert.equal(calls[0].cancelled, true);
+test('TGCA draws once on entry from the near part of the road toward the horizon', () => {
+  const f = setup();
+  assert.equal(f.play.hidden, false);
+  assert.equal(f.clip(), 0);
+  assert.equal(f.frames.size, 0);
+  f.enter();
+  assert.equal(f.clip(), 133);
+  assert.equal(f.playing(), true);
+  f.draw(10);
+  f.draw(535);
+  assert.equal(f.clip(), 92.5);
+  f.draw(1060);
+  assert.equal(f.clip(), 0);
+  assert.equal(f.playing(), false);
+  f.enter();
+  assert.equal(f.frames.size, 0);
+});
+
+test('Manual replay cancels an unfinished frame and does not queue a later automatic replay', () => {
+  const f = setup();
+  f.click();
+  f.click();
+  assert.equal(f.frames.size, 1);
+  f.draw(0);
+  f.draw(1200);
+  f.enter();
+  assert.equal(f.frames.size, 0);
+  f.click();
+  assert.equal(f.playing(), true);
+  f.hidePage();
+  assert.equal(f.frames.size, 0);
+  assert.equal(f.clip(), 0);
 });
 
 test('TGCA remains static with reduced motion and cancels an in-flight animation if it is enabled', () => {
-  const { play, calls, click, setReduced } = setup({ reduced: true });
-  assert.equal(play.hidden, true);
-  click();
-  assert.equal(calls.length, 0);
-  setReduced(false);
-  assert.equal(play.hidden, false);
-  click();
-  setReduced(true);
-  assert.equal(play.hidden, true);
-  assert.equal(calls[0].cancelled, true);
+  const f = setup({ reduced: true });
+  assert.equal(f.play.hidden, true);
+  f.click();
+  f.enter();
+  assert.equal(f.frames.size, 0);
+  f.setReduced(false);
+  assert.equal(f.play.hidden, false);
+  f.click();
+  f.setReduced(true);
+  assert.equal(f.play.hidden, true);
+  assert.equal(f.frames.size, 0);
+  assert.equal(f.clip(), 0);
 });
 
 test('TGCA includes the three steps and leaves the complete SVG available without animation support', () => {
-  const { play, calls } = setup({ canAnimate: false });
+  const { play, frames, clip } = setup({ canAnimate: false });
   assert.equal(play.hidden, true);
-  assert.equal(calls.length, 0);
+  assert.equal(frames.size, 0);
+  assert.equal(clip(), 0);
   const html = read('_includes/tgca-approach.html');
   assert.match(html, /Observe motion[\s\S]+Model interactions[\s\S]+Predict the path/);
   assert.match(html, /aria-labelledby="tgca-path-title" aria-describedby="tgca-path-description"/);
-  assert.match(html, /pathLength="1"[^>]+stroke-dasharray="1 1"/);
+  assert.match(html, /data-tgca-scene data-motion-on-enter/);
+  assert.match(html, /<clipPath[^>]*>\s*<rect x="0" y="0"[^>]+data-tgca-reveal/);
+  assert.match(html, /ego vehicle's hood/);
   assert.doesNotMatch(html, /stroke-dashoffset=|<animate\b/);
   assert.match(html, /data-tgca-play hidden/);
   assert.match(html, /not experimental data/);

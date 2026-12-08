@@ -171,7 +171,7 @@ mobility_design: true
 <div class="publications-page" data-publications-root>
   <section class="page-lead mobility-archive-lead pub-lead" aria-labelledby="publications-title">
     <div class="page-lead-copy pub-lead-copy">
-      <h1 id="publications-title">Publications</h1>
+      <h1 id="publications-title" data-editorial-motion="rule">Publications</h1>
     </div>
     <article class="pub-scholar-panel pub-scholar-panel--overview" data-scholar-card>
       <span class="pub-scholar-label">Google Scholar</span>
@@ -218,7 +218,7 @@ mobility_design: true
   {% for section in publication_archive.sections %}
   <section class="pub-section" id="{{ section.key }}" data-publication-section>
     <div class="pub-section-head">
-      <h2>{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</h2>
+      <h2 data-editorial-motion="rule">{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</h2>
     </div>
     <div class="pub-section-grid" data-publication-grid="{{ section.key }}">
       {% for item in section.items %}
@@ -295,7 +295,7 @@ mobility_design: true
         </details>
         {% endif %}
         {% if item.image and item.image != '' %}
-        <figure class="pub-image pub-image--original">
+        <figure class="pub-image pub-image--original" data-editorial-motion="image">
           <a href="{{ '/viewer/' | relative_url }}?paper={{ item.id | url_encode }}&amp;type=figure" target="_blank" rel="noopener" aria-label="Open original figure for {{ item.title | escape }}">
             <img src="{{ visual.preview | default: item.image | relative_url }}" alt="{{ item.image_alt | default: item.title | escape }}"{% if visual.width %} width="{{ visual.width }}" height="{{ visual.height }}"{% endif %} loading="lazy" decoding="async">
             <span class="pub-image-link">Open original figure <span aria-hidden="true">&#8599;</span></span>

@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const read = path => readFileSync(join(__dirname, '..', path), 'utf8');
 
-function fixture({ reduced = false, observer = true } = {}) {
+function fixture({ reduced = false, observer = true, autoplay = false } = {}) {
   class Element {
     constructor(attrs = {}) {
       this.attrs = attrs;
@@ -16,12 +16,14 @@ function fixture({ reduced = false, observer = true } = {}) {
       this.classList = { add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name) };
     }
     addEventListener(name, fn) { this.listeners[name] = fn; }
+    hasAttribute(name) { return Object.hasOwn(this.attrs, name); }
     getAttribute(name) { return this.attrs[name] ?? null; }
     setAttribute(name, value) { this.attrs[name] = value; }
     removeAttribute(name) { delete this.attrs[name]; }
     click() { this.listeners.click(); }
   }
   const buttons = ['route', 'sail', 'graph'].map(kind => new Element({ 'data-page-signature': kind }));
+  if (autoplay) buttons[1].setAttribute('data-motion-on-enter', '');
   const links = ['2026', '2025'].map(year => new Element({ href: '#news-' + year }));
   const filters = [new Element()];
   const years = Object.fromEntries(links.map(link => {
@@ -63,7 +65,7 @@ function fixture({ reduced = false, observer = true } = {}) {
   };
 }
 
-test('All three signatures wait for user activation, ignore rapid repeats and clean up', () => {
+test('Signatures without an entrance trigger wait for activation and ignore rapid repeats', () => {
   const f = fixture();
   assert.equal(f.timers.size, 0);
   for (const button of f.buttons) {
@@ -79,6 +81,34 @@ test('All three signatures wait for user activation, ignore rapid repeats and cl
     assert.equal(button.classList.contains('is-playing'), false);
     assert.equal(button.getAttribute('aria-busy'), null);
   }
+});
+
+test('An opted-in sail plays on entry only once and can still be replayed manually', () => {
+  const f = fixture({ autoplay: true });
+  const [route, sail, graph] = f.buttons;
+  assert.equal(f.timers.size, 0);
+  assert.equal(route.listeners['editorial-motion-enter'], undefined);
+  assert.equal(graph.listeners['editorial-motion-enter'], undefined);
+  sail.listeners['editorial-motion-enter']();
+  assert.equal(sail.classList.contains('is-playing'), true);
+  f.finish();
+  sail.listeners['editorial-motion-enter']();
+  assert.equal(f.timers.size, 0);
+  sail.click();
+  assert.equal(f.timers.size, 1);
+});
+
+test('An earlier manual play consumes the optional auto play without affecting reduced motion', () => {
+  const f = fixture({ autoplay: true, reduced: true });
+  const sail = f.buttons[1];
+  sail.listeners['editorial-motion-enter']();
+  assert.equal(f.timers.size, 0);
+  f.motion.matches = false;
+  f.motion.change();
+  sail.click();
+  f.finish();
+  sail.listeners['editorial-motion-enter']();
+  assert.equal(f.timers.size, 0);
 });
 
 test('Reduced motion hides decorative controls and cancels an active or pending effect', () => {

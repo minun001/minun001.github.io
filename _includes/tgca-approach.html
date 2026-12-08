@@ -1,30 +1,53 @@
-{% assign tgca_forecast = 'M207 73 C271 73 260 33 329 33 H388' %}
+{% assign tgca_forecast = 'M198 125 C203 113 217 108 231 101 C244 94 246 89 251 85' %}
 <figure class="tgca-approach" data-tgca-approach>
-  <ol class="tgca-steps" role="list" aria-label="Prediction steps">
+  <ol class="tgca-steps" role="list" aria-label="Prediction steps" data-editorial-motion="sequence">
     <li><span aria-hidden="true">01</span>Observe motion</li>
     <li><span aria-hidden="true">02</span>Model interactions</li>
     <li><span aria-hidden="true">03</span>Predict the path</li>
   </ol>
-  <svg class="tgca-paths" id="tgca-paths" viewBox="0 0 416 104" role="img" aria-labelledby="tgca-path-title" aria-describedby="tgca-path-description">
-    <title id="tgca-path-title">Observed and predicted vehicle paths</title>
-    <desc id="tgca-path-description">A solid line shows the front vehicle's past motion. From its last observed position, a dashed line shows a possible path into the adjacent lane.</desc>
+  <div class="tgca-view-meta"><span class="tgca-view-label">Ego view</span><span>Front-vehicle trajectory</span></div>
+  <svg class="tgca-paths" id="tgca-paths" viewBox="0 0 416 210" role="img" aria-labelledby="tgca-path-title" aria-describedby="tgca-path-description" data-tgca-scene data-motion-on-enter>
+    <title id="tgca-path-title">Front-vehicle trajectory from the ego vehicle</title>
+    <desc id="tgca-path-description">A forward-facing road view. Beyond the ego vehicle's hood, the solid trail ends at the lead vehicle. The blue dashed forecast continues away into the adjacent lane.</desc>
     <defs>
-      <mask id="tgca-forecast-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="416" height="104">
-        <path data-tgca-reveal d="{{ tgca_forecast }}" pathLength="1" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="1 1"/>
-      </mask>
+      <linearGradient id="tgca-sky" x2="0" y2="1">
+        <stop stop-color="#cfe1f4"/>
+        <stop offset="1" stop-color="#f4f8fc"/>
+      </linearGradient>
+      <linearGradient id="tgca-road" x2="0" y2="1">
+        <stop stop-color="#788da3"/>
+        <stop offset="1" stop-color="#283b51"/>
+      </linearGradient>
+      <clipPath id="tgca-forecast-clip">
+        <rect x="0" y="0" width="416" height="210" data-tgca-reveal data-near-y="133" data-far-y="79"/>
+      </clipPath>
     </defs>
-    <rect x="1" y="12" width="414" height="82" rx="6" fill="#fff" stroke="#d6e0ec"/>
-    <path d="M2 53 H414 M207 13 V93" fill="none" stroke="#cad6e4" stroke-dasharray="7 7"/>
-    <path d="M28 73 H207" fill="none" stroke="#344258" stroke-width="3" stroke-linecap="round"/>
-    <g mask="url(#tgca-forecast-mask)">
-      <path d="{{ tgca_forecast }}" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="7 5" stroke-linecap="round"/>
-      <circle cx="388" cy="33" r="4" fill="#2563eb"/>
+    <rect width="416" height="80" fill="url(#tgca-sky)"/>
+    <path d="M0 76V61H24V52H49V64H66V56H91V67H113V59H132V70H159V76ZM269 76V70H289V61H312V67H332V51H359V60H384V54H416V76Z" fill="#b9cde1"/>
+    <path d="M0 75H416V210H0Z" fill="#d8e3ed"/>
+    <path d="M186 75H231L561 210H-22Z" fill="url(#tgca-road)"/>
+    <path d="M190 75L-13 210M228 75L548 210" fill="none" stroke="#edf4fb" stroke-width="2.5"/>
+    <path d="M211 77L217 81M222 84L230 89M237 94L249 102M259 109L280 123M294 132L321 150M341 163L377 188" fill="none" stroke="#b1c3d7" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M194 174Q188 152 198 125" fill="none" stroke="#edf5fe" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="{{ tgca_forecast }}" fill="none" stroke="#74baff" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round" opacity=".28"/>
+    <g clip-path="url(#tgca-forecast-clip)">
+      <path d="{{ tgca_forecast }}" fill="none" stroke="#74baff" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>
+      <circle cx="251" cy="85" r="3.5" fill="#b3daff"/>
     </g>
-    <circle cx="207" cy="73" r="4" fill="#344258"/>
+    <g transform="translate(198 125)">
+      <ellipse cy="8" rx="17" ry="4" fill="#203247" opacity=".48"/>
+      <path d="M-15 6V-1L-10-8H10L15-1V6Q15 9 12 9H-12Q-15 9-15 6Z" fill="#142a42" stroke="#c6d7e8" stroke-width="1.25"/>
+      <path d="M-8-6H8L11-1H-11Z" fill="#829bb4"/>
+      <path d="M-11 4H-6M6 4H11" fill="none" stroke="#ffb8b0" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <path d="M31 210L63 192Q128 176 208 178Q288 176 353 192L385 210Z" fill="#14273d" stroke="#8ba8c4" stroke-width="2"/>
   </svg>
   <div class="tgca-diagram-meta">
     <div class="tgca-legend" aria-hidden="true"><span>Observed path</span><span>Predicted path</span></div>
-    <button class="tgca-play" type="button" aria-controls="tgca-paths" data-tgca-play hidden>Play trajectory</button>
+    <button class="tgca-play" type="button" aria-controls="tgca-paths" data-tgca-play hidden>
+      <svg class="tgca-replay-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 5v5h5M4.3 9.4a6 6 0 1 1 .8 4.2"/></svg>
+      Replay trajectory
+    </button>
   </div>
   <figcaption>Illustration only, not experimental data.</figcaption>
 </figure>

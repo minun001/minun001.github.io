@@ -1,9 +1,9 @@
-<button class="page-signature" type="button" data-page-signature="{{ include.kind | escape }}" aria-label="{{ include.label | escape }}" title="{{ include.label | escape }}" hidden>
+<button class="page-signature" type="button" data-page-signature="{{ include.kind | escape }}"{% if include.autoplay %} data-motion-on-enter{% endif %} aria-label="{{ include.label | escape }}" title="{{ include.label | escape }}" hidden>
   <svg viewBox="0 0 96 40" aria-hidden="true" focusable="false">
     {% case include.kind %}
     {% when 'route' %}
-    <path class="signature-track" d="M8 30H30L54 10H88"/>
-    <path class="signature-trace" pathLength="1" d="M8 30H30L54 10H88"/>
+    <path class="signature-track" d="M10 35L43 9H55L87 35M64 35L49 10"/>
+    <path class="signature-trace" pathLength="1" d="M39 34C39 25 44 21 51 19Q56 17 57 14"/>
     <circle class="signature-traveler" r="3.5"/>
     {% when 'sail' %}
     <path class="signature-track" d="M4 33Q14 29 24 33T44 33T64 33T84 33H92"/>

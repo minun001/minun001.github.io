@@ -3,6 +3,7 @@
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var buttons = Array.from(document.querySelectorAll('[data-page-signature]'));
     var active = new Map();
+    var played = new Set();
     var pendingYear = null;
     var arrival = typeof IntersectionObserver === 'function' ? new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -30,6 +31,7 @@
 
     function play(target, className) {
       if (!target || motion.matches || document.hidden || active.has(target)) return;
+      if (className === 'is-playing') played.add(target);
       target.classList.add(className);
       target.setAttribute('aria-busy', 'true');
       active.set(target, {
@@ -49,6 +51,11 @@
 
     buttons.forEach(function (button) {
       button.addEventListener('click', function () { play(button, 'is-playing'); });
+      if (button.hasAttribute('data-motion-on-enter')) {
+        button.addEventListener('editorial-motion-enter', function () {
+          if (!played.has(button)) play(button, 'is-playing');
+        }, { once: true });
+      }
     });
     document.querySelectorAll('.news-jump a[href^="#"]').forEach(function (link) {
       link.addEventListener('click', function () {
@@ -71,7 +78,8 @@
     document.querySelectorAll('[data-news-filter]').forEach(function (button) {
       button.addEventListener('click', cancelArrival);
     });
-    motion.addEventListener('change', syncMotion);
+    if (typeof motion.addEventListener === 'function') motion.addEventListener('change', syncMotion);
+    else if (typeof motion.addListener === 'function') motion.addListener(syncMotion);
     document.addEventListener('visibilitychange', function () { if (document.hidden) stopAll(); });
     window.addEventListener('pagehide', stopAll);
     syncMotion();

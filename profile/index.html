@@ -248,7 +248,7 @@ page_effects: true
         <section class="photo-layout" aria-labelledby="profile-name">
           <div class="about-hero-copy">
             <div>
-              <h1 class="about-name" id="profile-name">Hyunsik Min</h1>
+              <h1 class="about-name" id="profile-name" data-editorial-motion="rule">Hyunsik Min</h1>
               <p class="profile-identity">AI for Intelligent Mobility</p>
               <p class="profile-role">
                 <strong>M.S. Student</strong>
@@ -259,7 +259,7 @@ page_effects: true
               <p class="profile-related">First-author research in <a href="{{ '/publications/' | relative_url }}#publication-5nxA0vEk-isC">IEEE T-ITS</a>, with related work in solar forecasting and legal AI.</p>
             </div>
           </div>
-          <figure class="photo-card">
+          <figure class="photo-card" data-editorial-motion="image">
             <picture>
               <source type="image/webp" srcset="{{ '/assets/img/bio-HyunsikMin_profile-480.webp' | relative_url }} 480w, {{ '/assets/img/bio-HyunsikMin_profile-880.webp' | relative_url }} 880w" sizes="(max-width: 520px) calc(100vw - 36px), (max-width: 900px) 480px, 420px">
               <img class="about-portrait" src="{{ '/assets/img/bio-HyunsikMin_profile.png' | relative_url }}" alt="Hyunsik Min portrait" width="1103" height="1426" loading="eager" fetchpriority="high" decoding="async">
@@ -280,7 +280,7 @@ page_effects: true
               <a href="https://scholar.google.com/citations?user=2AUQlE8AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
               <a href="https://www.linkedin.com/in/hyunsik-min-9ba072346/" target="_blank" rel="noopener">LinkedIn</a>
               <a href="https://github.com/minun001" target="_blank" rel="noopener">GitHub</a>
-              {% include page-signature.html kind='sail' label='Play a short sailing animation' %}
+              {% include page-signature.html kind='sail' label='Play a short sailing animation' autoplay=true %}
             </div>
           </div>
         </section>
@@ -298,7 +298,7 @@ page_effects: true
           <section class="profile-section" id="profile-research" aria-labelledby="profile-research-title">
             <header class="profile-section-heading">
               <div class="eyebrow">Research</div>
-              <h2 id="profile-research-title">Research directions</h2>
+              <h2 id="profile-research-title" data-editorial-motion="rule">Research directions</h2>
             </header>
             <div class="profile-section-content">
               {% assign primary_directions = site.data.research_directions | where: 'group', 'primary' %}
@@ -323,10 +323,10 @@ page_effects: true
           <section class="profile-section" id="profile-education" aria-labelledby="profile-education-title">
             <header class="profile-section-heading">
               <div class="eyebrow">Education</div>
-              <h2 id="profile-education-title">Academic background</h2>
+              <h2 id="profile-education-title" data-editorial-motion="rule">Academic background</h2>
             </header>
             <ol class="profile-section-content profile-timeline" role="list">
-              <li class="about-entry education-card">
+              <li class="about-entry education-card" data-editorial-motion="point">
                 <div class="education-card__meta">Graduate study</div>
                 <h3>M.S. in Transportation and Logistics Engineering</h3>
                 <p>Hanyang University, Department of Transportation and Logistics Engineering, Seoul, Republic of Korea</p>
@@ -334,7 +334,7 @@ page_effects: true
                 <p>Advisor: <strong>Byeongjoon Noh</strong></p>
                 <p class="about-mini-note">GPA: 4.42 / 4.5</p>
               </li>
-              <li class="about-entry">
+              <li class="about-entry" data-editorial-motion="point">
                 <h3>B.Eng. in AI and Big Data</h3>
                 <p>Soonchunhyang University, Department of AI and Big Data, Asan, Korea</p>
                 <p class="about-entry-date"><em>Mar. 2021 - Feb. 2025</em></p>
@@ -348,16 +348,16 @@ page_effects: true
           <section class="profile-section" id="profile-experience" aria-labelledby="profile-experience-title">
             <header class="profile-section-heading">
               <div class="eyebrow">Experience</div>
-              <h2 id="profile-experience-title">Research experience</h2>
+              <h2 id="profile-experience-title" data-editorial-motion="rule">Research experience</h2>
             </header>
             <ol class="profile-section-content profile-timeline" role="list">
-              <li class="about-entry">
+              <li class="about-entry" data-editorial-motion="point">
                 <h3>Graduate Researcher, VITA</h3>
                 <p>Vision Intelligence for Transportation AI Lab, Hanyang University</p>
                 <p class="about-entry-date"><em>Current</em></p>
                 <p>Vehicle prediction and CCTV-based traffic understanding; exploring VLMs and VLAs for driving decision support.</p>
               </li>
-              <li class="about-entry">
+              <li class="about-entry" data-editorial-motion="point">
                 <h3>Undergraduate Researcher, SAIL</h3>
                 <p>Smart Autonomous and Infrastructure Lab, Soonchunhyang University</p>
                 <p class="about-entry-date"><em>Jul. 2023 - Feb. 2025</em></p>
@@ -369,12 +369,12 @@ page_effects: true
           <section class="profile-section" id="profile-projects" aria-labelledby="profile-projects-title">
             <header class="profile-section-heading">
               <div class="eyebrow">Projects &amp; grants</div>
-              <h2 id="profile-projects-title">Selected projects and grants</h2>
+              <h2 id="profile-projects-title" data-editorial-motion="rule">Selected projects and grants</h2>
             </header>
             <div class="profile-section-content">
               <div class="profile-projects-main">
                 <article class="about-project profile-project-featured">
-                  <figure class="profile-project-visual">
+                  <figure class="profile-project-visual" data-editorial-motion="image">
                     <img src="{{ '/assets/img/research-trajectory-scene-v2.webp' | relative_url }}" srcset="{{ '/assets/img/research-trajectory-scene-v2-small.webp' | relative_url }} 480w, {{ '/assets/img/research-trajectory-scene-v2.webp' | relative_url }} 960w" sizes="(max-width: 640px) calc(100vw - 32px), 45vw" alt="Realistic illustration of vehicles navigating a highway merge." width="960" height="640" loading="lazy" decoding="async">
                   </figure>
                   <div class="profile-project-copy">
@@ -426,7 +426,7 @@ page_effects: true
           <section class="profile-section" id="profile-awards" aria-labelledby="profile-awards-title">
             <header class="profile-section-heading">
               <div class="eyebrow">Honors &amp; awards</div>
-              <h2 id="profile-awards-title">Selected honors and awards</h2>
+              <h2 id="profile-awards-title" data-editorial-motion="rule">Selected honors and awards</h2>
             </header>
             <div class="profile-section-content">
               <ul class="about-list">
@@ -451,7 +451,7 @@ page_effects: true
           <section class="profile-section" id="profile-stack" aria-labelledby="profile-stack-title">
             <header class="profile-section-heading">
               <div class="eyebrow">Technical toolkit</div>
-              <h2 id="profile-stack-title">Tools and workflow</h2>
+              <h2 id="profile-stack-title" data-editorial-motion="rule">Tools and workflow</h2>
             </header>
             <dl class="profile-section-content profile-toolkit">
               <div>

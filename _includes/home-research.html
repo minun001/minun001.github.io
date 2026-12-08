@@ -10,7 +10,7 @@
 <div class="mobility-home">
   <section class="mobility-hero" id="home-overview" aria-labelledby="research-title">
     <div class="mobility-shell mobility-hero-content">
-      <p class="mobility-kicker">VLA &middot; Autonomous Driving</p>
+      <p class="mobility-kicker" data-editorial-motion="kicker">VLA &middot; Autonomous Driving</p>
       <h1 id="research-title">AI for<br> Intelligent Mobility.</h1>
       <p class="mobility-hero-description">Anticipating vehicle behavior, understanding traffic scenes, and connecting perception to driving decisions.</p>
       <p class="mobility-hero-affiliation"><strong>Hyunsik Min</strong><span>M.S. Student, Hanyang University</span></p>
@@ -27,19 +27,19 @@
     </figure>
     <div class="mobility-shell mobility-hero-caption">
       <span id="hero-art-caption">Concept illustration</span>
-      {% include page-signature.html kind='route' label='Play a vehicle trajectory animation' %}
+      {% include page-signature.html kind='route' label='Play a vehicle trajectory animation' autoplay=true %}
     </div>
   </section>
 
   <section class="mobility-shell mobility-directions" id="home-research" aria-labelledby="directions-title">
     <header class="mobility-section-header" id="research-vision">
-      <div><p class="mobility-kicker">Research directions</p><h2 id="directions-title">Three questions about the road.</h2></div>
+      <div><p class="mobility-kicker" data-editorial-motion="kicker">Research directions</p><h2 id="directions-title">Three questions about the road.</h2></div>
     </header>
     <div class="mobility-directions-layout">
       {% for direction in directions %}
       <article class="mobility-direction mobility-direction--{{ direction.id }}">
         {% unless forloop.last %}
-        <figure class="mobility-direction-art">
+        <figure class="mobility-direction-art" data-editorial-motion="image">
           <img src="{{ direction.image | relative_url }}" srcset="{{ direction.image_small | relative_url }} 480w, {{ direction.image | relative_url }} 960w" sizes="(max-width: 720px) calc(100vw - 36px), (max-width: 1100px) 55vw, 680px" alt="{{ direction.alt | escape }}" width="960" height="640" loading="lazy" decoding="async">
         </figure>
         {% endunless %}
@@ -57,14 +57,14 @@
   <section class="mobility-feature" aria-labelledby="featured-title">
     <div class="mobility-shell mobility-feature-layout">
       <div class="mobility-feature-copy">
-        <p class="mobility-kicker">Featured research</p>
+        <p class="mobility-kicker" data-editorial-motion="kicker">Featured research</p>
         <h2 id="featured-title">Anticipating the road ahead.</h2>
         <p>Temporal graph cross-attention for vehicle trajectory prediction and anticipatory driving.</p>
         <p class="mobility-byline"><strong>{{ primary_project.role | escape }}</strong><span>{{ featured.venue | escape }} &middot; {{ featured.year }}</span></p>
         <a class="mobility-text-link" href="{{ '/publications/' | relative_url }}#publication-{{ featured.id | escape }}">Read the paper</a>
       </div>
       {% if featured.image and featured.image != '' %}
-      <figure class="mobility-feature-figure">
+      <figure class="mobility-feature-figure" data-editorial-motion="image">
         <a href="{{ '/viewer/' | relative_url }}?paper={{ featured.id | url_encode }}&amp;type=figure" aria-label="Open original research figure for {{ featured.title | escape }}">
           <img src="{{ featured_visual.preview | default: featured.image | relative_url }}" alt="{{ featured.image_alt | default: featured.title | escape }}" width="{{ featured_visual.width }}" height="{{ featured_visual.height }}" loading="lazy" decoding="async">
           <span>View full-size figure</span>
@@ -77,8 +77,8 @@
   {% endif %}
 
   <section class="mobility-shell mobility-impact" id="home-at-a-glance" aria-labelledby="impact-title">
-    <div><p class="mobility-kicker">Google Scholar</p><h2 id="impact-title">Research impact</h2></div>
-    <dl class="mobility-impact-stats">
+    <div><p class="mobility-kicker" data-editorial-motion="kicker">Google Scholar</p><h2 id="impact-title">Research impact</h2></div>
+    <dl class="mobility-impact-stats" data-editorial-motion="sequence">
       <div><dt>Publications</dt><dd>{{ archive.total_records }}</dd></div>
       <div><dt>Citations</dt><dd>{{ scholar.citations.all }}</dd></div>
       <div><dt>h-index</dt><dd>{{ scholar.h_index.all }}</dd></div>
@@ -88,7 +88,7 @@
 
   <section class="mobility-shell mobility-selected" id="home-highlights" aria-labelledby="selected-title">
     <header class="mobility-section-header">
-      <h2 id="selected-title">Selected publications</h2>
+      <h2 id="selected-title" data-editorial-motion="rule">Selected publications</h2>
       <a class="mobility-text-link" href="{{ '/publications/' | relative_url }}">All {{ archive.total_records }} publications</a>
     </header>
     {% for group in selected_groups %}
@@ -120,7 +120,7 @@
   <section class="mobility-updates" id="home-current-tracks" aria-labelledby="updates-title">
     <div class="mobility-shell mobility-updates-layout">
       <div><h2 id="updates-title">Selected milestones</h2><a class="mobility-text-link" href="{{ '/news/' | relative_url }}">All news</a></div>
-      <ul class="mobility-index-list">
+      <ul class="mobility-index-list" data-editorial-motion="sequence">
         <li><time class="mobility-list-date" datetime="2026-10">Oct. 2026</time><a href="{{ '/news/' | relative_url }}?news=conference#news-its-congress-2026">ITS World Congress 2026</a></li>
         <li><time class="mobility-list-date" datetime="2026-10">Oct. 2026</time><a href="{{ '/news/' | relative_url }}?news=journal#news-tits-publication-2026">First-author IEEE T-ITS publication</a></li>
         <li><time class="mobility-list-date" datetime="2025-03">Mar. 2025</time><a href="{{ '/news/' | relative_url }}?news=academic#news-hanyang-masters-2025">Started M.S. at Hanyang University</a></li>
@@ -131,7 +131,7 @@
   <section class="mobility-connect" aria-labelledby="connect-title">
     <div class="mobility-shell mobility-connect-layout">
       <div>
-        <p class="mobility-kicker">Research collaboration</p>
+        <p class="mobility-kicker" data-editorial-motion="kicker">Research collaboration</p>
         <h2 id="connect-title">Let's connect.</h2>
         <p>Open to research discussions and collaborations in AI, autonomous driving, and intelligent mobility.</p>
       </div>

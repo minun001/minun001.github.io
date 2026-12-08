@@ -16,7 +16,7 @@ page_effects: true
 <div class="mobility-research">
   <header class="mobility-research-lead">
     <div class="mobility-shell">
-      <p class="mobility-kicker">Research</p>
+      <p class="mobility-kicker" data-editorial-motion="kicker">Research</p>
       <h1>Research in motion.</h1>
       <p>How can AI understand the road, predict what happens next, and inform a driving decision?</p>
     </div>
@@ -31,14 +31,14 @@ page_effects: true
       <a href="#related-research">Related research</a>
       <a href="#research-gallery">Gallery</a>
     </nav>
-    {% include page-signature.html kind='graph' label='Play a research connection animation' %}
+    {% include page-signature.html kind='graph' label='Play a research connection animation' autoplay=true %}
   </div>
 
   <div id="research-directions">
     <section class="mobility-shell mobility-chapter" id="vehicle-behavior" aria-labelledby="prediction-title">
       <div class="mobility-chapter-split">
         <div class="mobility-chapter-copy">
-          <p class="mobility-kicker">01 / Vehicle trajectory prediction</p>
+          <p class="mobility-kicker" data-editorial-motion="kicker">01 / Vehicle trajectory prediction</p>
           <h2 id="prediction-title">Predicting vehicle behavior.</h2>
           <p class="mobility-chapter-question">{{ trajectory.question | escape }}</p>
           <p>I model how surrounding vehicles move and interact over time. Temporal graph modeling connects those observations to future trajectories for anticipatory driving.</p>
@@ -47,7 +47,7 @@ page_effects: true
         {% include research-chapter-art.html direction=trajectory sizes='(max-width: 860px) calc(100vw - 36px), 56vw' %}
       </div>
       <section class="mobility-published-work" id="research-work" aria-labelledby="research-work-title">
-        <p class="mobility-kicker">Published research</p>
+        <p class="mobility-kicker" data-editorial-motion="kicker">Published research</p>
         <h3 id="research-work-title">Temporal graph cross-attention</h3>
         {% for project in primary_projects %}
           {% include research-project-card.html project=project %}
@@ -58,7 +58,7 @@ page_effects: true
     <section class="mobility-chapter mobility-chapter--traffic" id="traffic-scenes" aria-labelledby="traffic-title">
       <div class="mobility-shell">
         <header>
-          <p class="mobility-kicker">02 / Traffic scene understanding</p>
+          <p class="mobility-kicker" data-editorial-motion="kicker">02 / Traffic scene understanding</p>
           <h2 id="traffic-title">Understanding complex traffic scenes.</h2>
         </header>
         {% include research-chapter-art.html direction=traffic sizes='(max-width: 1160px) calc(100vw - 36px), 1260px' %}
@@ -72,7 +72,7 @@ page_effects: true
     <section class="mobility-chapter mobility-chapter--vla" id="vision-language-action" aria-labelledby="vla-title">
       <div class="mobility-shell mobility-chapter-split">
         <div class="mobility-chapter-copy">
-          <p class="mobility-kicker">03 / Exploratory research</p>
+          <p class="mobility-kicker" data-editorial-motion="kicker">03 / Exploratory research</p>
           <h2 id="vla-title">Connecting vision, language, and action.</h2>
           <p class="mobility-chapter-question">{{ action.question | escape }}</p>
           <p>I explore how vision-language models and Vision-Language-Action (VLA) models could connect visual context and multimodal reasoning to explainable driving decision support.</p>
@@ -85,7 +85,7 @@ page_effects: true
 
   <section class="mobility-shell mobility-chapter mobility-related" id="related-research" aria-labelledby="related-title">
     <header class="mobility-section-header">
-      <div><p class="mobility-kicker">Beyond autonomous driving</p><h2 id="related-title">Related research</h2></div>
+      <div><p class="mobility-kicker" data-editorial-motion="kicker">Beyond autonomous driving</p><h2 id="related-title">Related research</h2></div>
       <p>Forecasting photovoltaic power and using language models to study traffic cases.</p>
     </header>
     <div class="mobility-related-layout">
@@ -97,7 +97,7 @@ page_effects: true
 
   <section class="mobility-shell mobility-chapter mobility-gallery-layout" id="research-gallery" aria-labelledby="gallery-title">
     <div>
-      <p class="mobility-kicker">Research in context</p>
+      <p class="mobility-kicker" data-editorial-motion="kicker">Research in context</p>
       <h2 id="gallery-title">A visual gallery.</h2>
       <p>Illustrations of the settings that motivate the research. They are not experimental results or driving-system outputs.</p>
     </div>
@@ -109,4 +109,4 @@ page_effects: true
     <a class="chapter-link" href="{{ '/publications/' | relative_url }}"><span>Next chapter</span><strong>Publications</strong></a>
   </nav>
 </div>
-<script src="{{ '/assets/tgca-approach.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/tgca-approach.js' | relative_url }}?v=2" defer></script>
