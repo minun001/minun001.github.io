@@ -1,3 +1,11 @@
+.signature-dock {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px;
+  align-items: start;
+  gap: .4rem .75rem;
+}
+.signature-dock > .page-signature { justify-self: end; }
+
 .page-signature {
   display: inline-flex;
   align-items: center;
@@ -50,6 +58,7 @@
   .page-signature:active { transform: scale(.96); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .signature-dock { grid-template-columns: minmax(0, 1fr); }
   .page-signature { display: none !important; }
   .page-signature *, .news-page .timeline-item.is-year-pulsing:after { animation: none !important; }
   .pub-chip-burst, .news-badge-burst { display: none; }

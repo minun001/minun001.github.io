@@ -85,7 +85,8 @@ page_effects: true
   }
   .about-email-copy:hover { color: var(--accent); text-decoration-color: currentColor; }
   .about-email-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .about-actions { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-top: 1rem; }
+  .about-actions { margin-top: 1rem; }
+  .about-action-links { display: flex; min-width: 0; flex-wrap: wrap; gap: .25rem clamp(.65rem, 2.8vw, 1.25rem); }
   .about-actions a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
 
   .about-page .photo-card { grid-area: portrait; width: 100%; margin: 0; overflow: hidden; border: 0; border-radius: 6px; background: var(--bg-muted); box-shadow: none; }
@@ -276,10 +277,12 @@ page_effects: true
                 <dd>Seoul, Republic of Korea</dd>
               </div>
             </dl>
-            <div class="about-actions">
-              <a href="https://scholar.google.com/citations?user=2AUQlE8AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
-              <a href="https://www.linkedin.com/in/hyunsik-min-9ba072346/" target="_blank" rel="noopener">LinkedIn</a>
-              <a href="https://github.com/minun001" target="_blank" rel="noopener">GitHub</a>
+            <div class="about-actions signature-dock">
+              <div class="about-action-links">
+                <a href="https://scholar.google.com/citations?user=2AUQlE8AAAAJ&amp;hl=en" target="_blank" rel="noopener">Google Scholar</a>
+                <a href="https://www.linkedin.com/in/hyunsik-min-9ba072346/" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://github.com/minun001" target="_blank" rel="noopener">GitHub</a>
+              </div>
               {% include page-signature.html kind='sail' label='Play a short sailing animation' autoplay=true %}
             </div>
           </div>

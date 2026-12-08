@@ -83,6 +83,55 @@ test('Hero art and original figures reflow without cropping the research diagram
   assert.match(read('_includes/research-gallery.html'), /data-interval="7000"/);
 });
 
+function topButtonFixture(protectedBounds) {
+  const windowEvents = {};
+  const button = {
+    visible: false,
+    classList: { toggle: (name, value) => { if (name === 'is-visible') button.visible = value; } },
+    getBoundingClientRect: () => ({ left: 296, right: 355, top: 774, bottom: 826 }),
+    addEventListener() {},
+  };
+  const window = { scrollY: 521, addEventListener: (name, listener) => { windowEvents[name] = listener; } };
+  const document = {
+    querySelector: (selector) => selector === '[data-top-clear-area]' && protectedBounds
+      ? { getBoundingClientRect: () => protectedBounds }
+      : null,
+    createElement: () => button,
+    body: { appendChild() {} },
+  };
+  const source = read('assets/site.js').replace(/\}\)\(\);\s*$/, 'installTopButton();})();');
+  runInNewContext(source, { window, document: { ...document, addEventListener() {} } });
+  return { button, window, windowEvents };
+}
+
+test('Top control yields to the TGCA figure and returns when clear in either axis', () => {
+  assert.match(read('_includes/tgca-approach.html'), /<figure[^>]*data-top-clear-area/);
+  const bounds = { left: 29, right: 344, top: 720, bottom: 880, width: 315, height: 160 };
+  const { button, windowEvents } = topButtonFixture(bounds);
+  assert.equal(button.visible, false);
+
+  bounds.bottom = 769;
+  windowEvents.scroll();
+  assert.equal(button.visible, false, 'Keep clearance as the figure passes the button');
+
+  bounds.bottom = 760;
+  windowEvents.scroll();
+  assert.equal(button.visible, true);
+
+  bounds.bottom = 880;
+  bounds.right = 270;
+  windowEvents.resize();
+  assert.equal(button.visible, true, 'The figure does not reach the button horizontally');
+});
+
+test('Top control retains its scroll threshold on pages without a protected figure', () => {
+  const { button, window, windowEvents } = topButtonFixture();
+  assert.equal(button.visible, true);
+  window.scrollY = 520;
+  windowEvents.scroll();
+  assert.equal(button.visible, false);
+});
+
 test('Profile uses the supplied portrait with a face-safe crop in the existing frame', () => {
   const profile = read('profile/index.html');
   const portrait = readFileSync(join(__dirname, '..', 'assets/img/bio-HyunsikMin_profile.png'));

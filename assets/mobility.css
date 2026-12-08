@@ -249,10 +249,12 @@
 
 .mobility-research-lead { padding-block: clamp(3.5rem, 8vw, 7rem); }
 .mobility-research-lead p:not(.mobility-kicker) { max-width: 44ch; margin: 1.25rem 0 0; font-size: clamp(1.0625rem, 1.85vw, 1.375rem); }
-.mobility-research-navigation { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem 1rem; padding-block: .55rem; border-bottom: 1px solid var(--mobility-line); }
-.mobility-index-nav { display: flex; flex-wrap: wrap; column-gap: clamp(.7rem, 2vw, 1.45rem); }
-.mobility-index-nav a { color: var(--text-title); font-size: .9375rem; text-decoration-color: #a9b7c9; }
+.mobility-research-navigation { padding-block: .55rem; border-bottom: 1px solid var(--mobility-line); }
+.mobility-index-nav { display: flex; min-width: 0; flex-wrap: wrap; column-gap: clamp(.7rem, 2vw, 1.45rem); }
+.mobility-index-nav a { max-width: 100%; color: var(--text-title); font-size: .9375rem; text-decoration-color: #a9b7c9; overflow-wrap: break-word; }
 .mobility-index-nav a:hover { color: var(--accent); }
+/* Keep the fixed button's measured bounds stable when it yields to the diagram. */
+.page-research .top-fab { transform: none; transition-property: opacity; }
 .mobility-chapter { padding-block: var(--mobility-space); }
 .mobility-chapter-split { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.1fr); gap: clamp(1.8rem, 5vw, 4.5rem); align-items: center; }
 .mobility-chapter-copy > p:not(.mobility-kicker) { max-width: 44ch; margin: 1rem 0 0; }
@@ -424,6 +426,5 @@
   .mobility-impact-stats { margin-top: 1.35rem; }
   .mobility-impact-stats dt { font-size: .875rem; overflow-wrap: anywhere; }
   .mobility-chapter--traffic .mobility-chapter-art img { aspect-ratio: 4 / 3; object-position: center; }
-  .mobility-research-navigation .page-signature { margin-inline-start: auto; }
   .mobility-research .research-carousel-slide figcaption { min-height: 8rem; }
 }

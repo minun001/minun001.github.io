@@ -289,15 +289,27 @@
   function installTopButton() {
     if (document.querySelector('.top-fab')) return;
 
+    var clearArea = document.querySelector('[data-top-clear-area]');
     var button = document.createElement('button');
     button.className = 'top-fab';
     button.type = 'button';
     button.textContent = 'Top';
     document.body.appendChild(button);
 
+    function coversProtectedArea() {
+      if (!clearArea) return false;
+      var protectedBounds = clearArea.getBoundingClientRect();
+      if (!protectedBounds.width || !protectedBounds.height) return false;
+      var buttonBounds = button.getBoundingClientRect();
+      var gap = 8;
+      return buttonBounds.left < protectedBounds.right + gap &&
+        buttonBounds.right > protectedBounds.left - gap &&
+        buttonBounds.top < protectedBounds.bottom + gap &&
+        buttonBounds.bottom > protectedBounds.top - gap;
+    }
+
     function syncVisibility() {
-      if (window.scrollY > 520) button.classList.add('is-visible');
-      else button.classList.remove('is-visible');
+      button.classList.toggle('is-visible', window.scrollY > 520 && !coversProtectedArea());
     }
 
     button.addEventListener('click', function () {
@@ -307,6 +319,10 @@
 
     syncVisibility();
     window.addEventListener('scroll', syncVisibility, { passive: true });
+    if (clearArea) {
+      window.addEventListener('resize', syncVisibility, { passive: true });
+      window.addEventListener('load', syncVisibility, { once: true });
+    }
   }
 
   function bindPublicationSearch() {
