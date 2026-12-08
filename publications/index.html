@@ -55,6 +55,7 @@ mobility_design: true
   .pub-section-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
   body.page-publications .pub-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,22%);gap:.6rem clamp(1.4rem,4vw,3rem);align-content:start;align-items:start;min-width:0;padding:clamp(1.35rem,3vw,2.35rem) 0;border:0;border-top:1px solid var(--border-soft);border-radius:0;background:transparent;box-shadow:none;scroll-margin-top:var(--section-anchor-offset)}
   body.page-publications .pub-item-text{grid-template-columns:minmax(0,1fr)}
+  body.page-publications #domestic-conferences .pub-item{row-gap:.35rem;padding-block:clamp(.85rem,1.8vw,1.35rem)}
   .pub-item-text h3,.pub-item-text .pub-meta{max-width:75ch}
   body.page-publications .pub-item:hover{transform:none;box-shadow:none;border-color:var(--border-soft)}
   .pub-item:before{display:none}
@@ -207,9 +208,9 @@ mobility_design: true
 
   <nav class="pub-summary pub-jump page-index" aria-label="Jump to publication type" data-editorial-motion="totals">
     {% for section in publication_archive.sections %}
-    <a class="pub-summary-item" href="#{{ section.key }}" data-publication-summary="{{ section.key }}">
+    <a class="pub-summary-item" href="#{{ section.key }}" data-publication-summary="{{ section.key }}"{% if section.key == 'domestic-conferences' %} data-publication-count-only{% endif %}>
       <span>{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</span>
-      <strong data-publication-summary-count>{{ section.count }} {% if section.count == 1 %}paper{% else %}papers{% endif %}</strong>
+      <strong data-publication-summary-count>{{ section.count }}{% unless section.key == 'domestic-conferences' %} {% if section.count == 1 %}paper{% else %}papers{% endif %}{% endunless %}</strong>
     </a>
     {% endfor %}
   </nav>
@@ -237,6 +238,10 @@ mobility_design: true
       {% endif %}
       <article class="pub-item{% unless item.image and item.image != '' %} pub-item-text{% endunless %}" id="publication-{{ item.id | escape }}" data-publication-item data-search="{{ item.search_terms | escape }}" data-short-title="{{ visual.short_title | default: item.title | escape }}">
         <span class="publication-anchor-compat" id="publication-record-{{ legacy_record_index }}" aria-hidden="true"></span>
+        {% if section.key == 'domestic-conferences' %}
+        <p class="pub-record-year">{% if item.conference_month %}<time datetime="{{ item.conference_month | escape }}">{{ item.conference_month | append: '-01' | date: '%b. %Y' }}</time>{% else %}{{ item.year }}{% endif %}</p>
+        <h3>{{ item.title | escape }}</h3>
+        {% else %}
         <p class="pub-record-year">{{ item.year }} <span class="pub-record-kind">{% if section.key contains 'journals' %}Journal article{% else %}Conference paper{% endif %}</span></p>
         <h3>{% if fulltext %}<a href="{{ fulltext.path | relative_url }}">{{ item.title | escape }}</a>{% else %}{{ item.title | escape }}{% endif %}</h3>
         <div class="pub-meta">
@@ -320,6 +325,7 @@ mobility_design: true
         {% assign publication_actions = publication_actions | strip %}
         {% if publication_actions != '' %}
         <div class="pub-actions">{{ publication_actions }}</div>
+        {% endif %}
         {% endif %}
       </article>
       {% endfor %}

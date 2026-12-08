@@ -536,6 +536,11 @@ def build_manual_record(manual_record: dict[str, Any]) -> dict[str, Any]:
         "pages": manual_record.get("pages", ""),
         "journal_metrics": dict(manual_record.get("journal_metrics", {})),
     }
+    conference_month = manual_record.get("conference_month")
+    if conference_month:
+        if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", conference_month) or int(conference_month[:4]) != record["year"]:
+            raise ValueError(f"Invalid conference month for {record['id']}: {conference_month}")
+        record["conference_month"] = conference_month
     if manual_record.get("bibtex"):
         record["bibtex"] = manual_record["bibtex"]
     record["search_terms"] = build_search_terms(record)
@@ -547,6 +552,7 @@ def sort_records(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         records,
         key=lambda record: (
             -(record.get("year") or 0),
+            -int((record.get("conference_month") or "00")[-2:]),
             -(record.get("citation_count") or 0),
             record.get("title", "").lower(),
         ),

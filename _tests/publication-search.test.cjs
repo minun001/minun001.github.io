@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const source = readFileSync(join(__dirname, '../assets/site.js'), 'utf8');
 
-function fixture(query = '', reduced = false) {
+function fixture(query = '', reduced = false, includeDomesticConferences = false) {
   class Element {
     constructor(attrs = {}, textContent = '') {
       this.attrs = { ...attrs };
@@ -34,10 +34,15 @@ function fixture(query = '', reduced = false) {
     scrollIntoView(options) { this.scrolled = options; }
     closest(selector) { return selector === '[data-publication-section]' ? this.section : this; }
   }
-  const sections = ['international-journals', 'domestic-journals'].map((id, index) => {
+  const sectionLabels = [
+    ['international-journals', 'International journals'],
+    ['domestic-journals', 'Domestic journals'],
+  ];
+  if (includeDomesticConferences) sectionLabels.push(['domestic-conferences', 'Domestic conferences']);
+  const sections = sectionLabels.map(([id, label]) => {
     const section = new Element();
     section.id = id;
-    section.nodes.h2 = new Element({}, index ? 'Domestic journals' : 'International journals');
+    section.nodes.h2 = new Element({}, label);
     section.nodes['[data-publication-item]'] = [];
     return section;
   });
@@ -46,18 +51,26 @@ function fixture(query = '', reduced = false) {
     ['SolarFlux', 'SolarFlux forecasting', 'Electronics', 'Volume 13', 0],
     ['Traffic', 'Traffic prediction', 'Transport Journal', 'Volume 24', 1],
   ];
+  if (includeDomesticConferences) {
+    for (let index = 1; index <= 5; index += 1) {
+      definitions.push(['Conference' + index, 'Conference' + index + ' study', 'Domestic venue', '', 2]);
+    }
+  }
   const items = definitions.map(([short, title, venue, details, index]) => {
     const item = new Element({ 'data-short-title': short, 'data-search': `${title} ${venue} ${details}` });
     item.id = `publication-${short}`;
     item.section = sections[index];
     item.nodes.h3 = new Element({}, title);
-    item.nodes['.pub-meta-value'] = [new Element({}, venue), new Element({}, 'One Author'), new Element({}, 'Cited by 0')];
-    item.nodes['[data-publication-details]'] = new Element({}, details);
+    if (index !== 2) {
+      item.nodes['.pub-meta-value'] = [new Element({}, venue), new Element({}, 'One Author'), new Element({}, 'Cited by 0')];
+      item.nodes['[data-publication-details]'] = new Element({}, details);
+    }
     item.section.nodes['[data-publication-item]'].push(item);
     return item;
   });
   const summaries = sections.map(section => {
     const link = new Element({ href: `#${section.id}`, 'data-publication-summary': section.id });
+    if (section.id === 'domestic-conferences') link.setAttribute('data-publication-count-only', '');
     link.nodes.span = new Element({}, section.nodes.h2.textContent);
     link.nodes['[data-publication-summary-count]'] = new Element();
     return link;
@@ -96,6 +109,20 @@ test('Publication search starts with canonical counts and every section reachabl
   assert.equal(f.summaries[0].nodes['[data-publication-summary-count]'].textContent, '2 papers');
   assert.ok(f.summaries.every(link => link.hasAttribute('href') && !link.hasAttribute('aria-disabled')));
   assert.equal(f.controls.results.hidden, true);
+});
+
+test('Domestic conferences use a number-only count through search and reset', () => {
+  const f = fixture('', false, true);
+  const summary = f.summaries[2];
+  const count = summary.nodes['[data-publication-summary-count]'];
+  assert.equal(count.textContent, '5');
+  assert.equal(summary.getAttribute('aria-label'), 'Domestic conferences, 5 records');
+  f.search('Conference3');
+  assert.equal(count.textContent, '1 / 5');
+  assert.equal(summary.getAttribute('href'), '#domestic-conferences');
+  f.controls.reset.listeners.click();
+  assert.equal(count.textContent, '5');
+  assert.equal(f.summaries[0].nodes['[data-publication-summary-count]'].textContent, '2 papers');
 });
 
 test('Single-match search disables empty category targets and does not duplicate the record', () => {

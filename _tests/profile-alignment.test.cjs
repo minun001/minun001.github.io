@@ -98,6 +98,6 @@ test('Publications exposes DOI publisher links and keeps Scholar and BibTeX cont
   assert.match(publications, /Google Scholar<\/a>/);
   const overrides = JSON.parse(read('tools/scholar_publication_overrides.json'));
   for (const record of overrides.manual_records) {
-    assert.doesNotMatch(record.summary, /scheduled|will be presented|was presented/);
+    assert.doesNotMatch(record.summary ?? '', /scheduled|will be presented|was presented/);
   }
 });

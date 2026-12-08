@@ -341,6 +341,7 @@
         link: link,
         href: link.getAttribute('href'),
         count: link.querySelector('[data-publication-summary-count]'),
+        countOnly: link.hasAttribute('data-publication-count-only'),
         label: link.querySelector('span').textContent.trim()
       };
     });
@@ -499,8 +500,9 @@
           summary.link.removeAttribute('aria-disabled');
           summary.link.removeAttribute('tabindex');
         }
-        if (summary.count) summary.count.textContent = query ? matchingCount + ' / ' + total : total + (total === 1 ? ' paper' : ' papers');
-        summary.link.setAttribute('aria-label', summary.label + ', ' + (query ? matchingCount + ' of ' : '') + total + (total === 1 ? ' paper' : ' papers'));
+        var unit = summary.countOnly ? (total === 1 ? ' record' : ' records') : (total === 1 ? ' paper' : ' papers');
+        if (summary.count) summary.count.textContent = query ? matchingCount + ' / ' + total : total + (summary.countOnly ? '' : unit);
+        summary.link.setAttribute('aria-label', summary.label + ', ' + (query ? matchingCount + ' of ' : '') + total + unit);
       });
 
       matchedRecords.sort(function (left, right) {

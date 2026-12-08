@@ -316,6 +316,19 @@ class ScholarRefreshTests(unittest.TestCase):
         with patch.object(scholar, "load_json_if_exists", side_effect=payloads.get):
             self.assertEqual(scholar.last_successful_check(self.today), self.today)
 
+    def test_curated_domestic_conferences_survive_scholar_sync_in_date_order(self):
+        row = {"citation_id": "2osOgNQ5qMEC", "title": "Alternate Scholar title", "scholar_url": "https://scholar.google.com/", "citation_count": 2, "year": 2024}
+        with patch.object(scholar, "fetch_html", return_value=METRICS_HTML), patch.object(scholar, "parse_profile_rows", return_value=[row]), patch.object(scholar, "write_json"), patch.object(scholar, "write_publications_payload_if_changed", return_value=True) as archive_write:
+            scholar.main()
+        archive = archive_write.call_args.args[0]
+        section = next(section for section in archive["sections"] if section["key"] == "domestic-conferences")
+        self.assertEqual(section["count"], 5)
+        self.assertEqual([item["conference_month"] for item in section["items"]], ["2025-09", "2024-10", "2024-07", "2024-04", "2023-09"])
+        self.assertTrue(all(item["source"] == "manual" for item in section["items"]))
+        self.assertEqual(section["items"][0]["authors"], "Hyunsik Min, Byeongjoon Noh")
+        self.assertIsNone(section["items"][0]["citation_count"])
+        self.assertEqual(section["items"][3]["citation_count"], 2)
+
     def test_local_fallback_can_run_on_battery_and_retries_failures_without_waking_pc(self):
         script = Path("tools/register_scholar_local_fallback_task.ps1").read_text(encoding="utf-8")
         for flag in ("-AllowStartIfOnBatteries", "-DontStopIfGoingOnBatteries", "-RestartCount 2", "-RestartInterval (New-TimeSpan -Hours 2)", "-WindowStyle Hidden"):
