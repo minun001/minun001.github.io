@@ -6,26 +6,41 @@ const { runInNewContext } = require('node:vm');
 
 const read = path => readFileSync(join(__dirname, '..', path), 'utf8');
 
-function fixture({ reduced = false, observer = true, autoplay = false } = {}) {
+function fixture({ reduced = false, observer = true, autoplay = false, withBookmark = false, withYearTrack = false } = {}) {
   class Element {
     constructor(attrs = {}) {
       this.attrs = attrs;
       this.listeners = {};
       this.hidden = false;
+      this.rect = { left: 10, right: 74, top: 10, bottom: 54, width: 64, height: 44 };
+      this.styles = {};
+      this.style = { setProperty: (name, value) => { this.styles[name] = String(value); } };
       const classes = new Set();
-      this.classList = { add: name => classes.add(name), remove: name => classes.delete(name), contains: name => classes.has(name) };
+      this.classList = {
+        add: name => classes.add(name),
+        remove: name => classes.delete(name),
+        contains: name => classes.has(name),
+        toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name),
+      };
     }
     addEventListener(name, fn) { this.listeners[name] = fn; }
     hasAttribute(name) { return Object.hasOwn(this.attrs, name); }
     getAttribute(name) { return this.attrs[name] ?? null; }
     setAttribute(name, value) { this.attrs[name] = value; }
     removeAttribute(name) { delete this.attrs[name]; }
+    getBoundingClientRect() { return this.rect; }
     click() { this.listeners.click(); }
   }
-  const buttons = ['route', 'sail', 'graph'].map(kind => new Element({ 'data-page-signature': kind }));
-  if (autoplay) buttons[1].setAttribute('data-motion-on-enter', '');
+  const buttons = ['route', 'sail', 'graph'].map(kind =>
+    new Element({ 'data-page-signature': kind, 'data-signature-label': kind + ' animation' })
+  );
+  if (autoplay) buttons[1].setAttribute('data-signature-autoplay', '');
   const links = ['2026', '2025'].map(year => new Element({ href: '#news-' + year }));
   const filters = [new Element()];
+  const bookmark = withBookmark ? new Element() : null;
+  const yearTrack = withYearTrack ? new Element() : null;
+  const yearNav = withYearTrack ? new Element() : null;
+  if (yearNav) yearNav.querySelector = () => yearTrack;
   const years = Object.fromEntries(links.map(link => {
     const year = new Element();
     year.item = new Element();
@@ -36,6 +51,7 @@ function fixture({ reduced = false, observer = true, autoplay = false } = {}) {
     hidden: false, listeners: {},
     addEventListener(name, fn) { this.listeners[name] = fn; },
     getElementById: id => years[id],
+    querySelector: selector => selector === '[data-publication-bookmark]' ? bookmark : selector === '[data-news-year-nav]' ? yearNav : null,
     querySelectorAll: selector => selector === '[data-page-signature]' ? buttons : selector === '[data-news-filter]' ? filters : links,
   };
   const motion = { matches: reduced, addEventListener(_name, fn) { this.change = fn; } };
@@ -43,13 +59,14 @@ function fixture({ reduced = false, observer = true, autoplay = false } = {}) {
   let nextId = 0;
   const window = {
     listeners: {}, matchMedia: () => motion,
+    innerWidth: 390, innerHeight: 844,
     addEventListener(name, fn) { this.listeners[name] = fn; },
     setTimeout(fn, delay) { const id = ++nextId; timers.set(id, { fn, delay }); return id; },
     clearTimeout: id => timers.delete(id),
   };
-  let arrival;
+  const observers = [];
   class Observer {
-    constructor(callback) { this.callback = callback; this.targets = new Set(); arrival = this; }
+    constructor(callback) { this.callback = callback; this.targets = new Set(); observers.push(this); }
     observe(target) { this.targets.add(target); }
     disconnect() { this.targets.clear(); }
   }
@@ -58,69 +75,83 @@ function fixture({ reduced = false, observer = true, autoplay = false } = {}) {
   runInNewContext(read('assets/site-signatures.js'), context);
   document.listeners.DOMContentLoaded();
   return {
-    buttons, links, filters, years, document, window, motion, timers,
-    intersect(target, isIntersecting = true) { arrival.callback([{ target, isIntersecting }]); },
-    pending: () => arrival.targets.size,
+    buttons, links, filters, years, document, window, motion, timers, bookmark, yearNav, yearTrack,
+    intersect(target, isIntersecting = true, intersectionRatio = isIntersecting ? 1 : 0) {
+      observers[buttons.includes(target) ? 1 : 0].callback([{ target, isIntersecting, intersectionRatio }]);
+    },
+    pending: () => observers[0]?.targets.size ?? 0,
     finish() { for (const [id, timer] of timers) { timers.delete(id); timer.fn(); } },
   };
 }
 
-test('Signatures without an entrance trigger wait for activation and ignore rapid repeats', () => {
+test('Signatures without autoplay wait for native activation and expose a pause action', () => {
   const f = fixture();
-  assert.equal(f.timers.size, 0);
   for (const button of f.buttons) {
     assert.equal(button.hidden, false);
+    f.intersect(button);
     assert.equal(button.classList.contains('is-playing'), false);
+    assert.equal(button.attrs['aria-label'], 'Play ' + button.attrs['data-signature-label']);
     button.click();
-    button.click();
-    assert.equal(f.timers.size, 1);
-    assert.equal(button.attrs['aria-busy'], 'true');
     assert.equal(button.classList.contains('is-playing'), true);
-    assert.ok([...f.timers.values()][0].delay < 2000);
-    f.finish();
+    assert.equal(button.attrs['aria-label'], 'Pause ' + button.attrs['data-signature-label']);
+    assert.equal(button.attrs.title, button.attrs['aria-label']);
+    button.click();
     assert.equal(button.classList.contains('is-playing'), false);
-    assert.equal(button.getAttribute('aria-busy'), null);
+    assert.equal(f.timers.size, 0, 'Signature loops do not use timers');
   }
 });
 
-test('An opted-in sail plays on entry only once and can still be replayed manually', () => {
+test('Opted-in signatures repeat in view and keep a manual pause after scrolling', () => {
   const f = fixture({ autoplay: true });
   const [route, sail, graph] = f.buttons;
-  assert.equal(f.timers.size, 0);
-  assert.equal(route.listeners['editorial-motion-enter'], undefined);
-  assert.equal(graph.listeners['editorial-motion-enter'], undefined);
-  sail.listeners['editorial-motion-enter']();
+  f.intersect(route);
+  f.intersect(graph);
+  assert.equal(route.classList.contains('is-playing'), false);
+  assert.equal(graph.classList.contains('is-playing'), false);
+  f.intersect(sail, true, .25);
+  assert.equal(sail.classList.contains('is-playing'), false);
+  f.intersect(sail, true, .5);
   assert.equal(sail.classList.contains('is-playing'), true);
-  f.finish();
-  sail.listeners['editorial-motion-enter']();
+  assert.equal(sail.attrs['aria-label'], 'Pause sail animation');
+  f.intersect(sail, false);
+  assert.equal(sail.classList.contains('is-playing'), false);
+  f.intersect(sail);
+  assert.equal(sail.classList.contains('is-playing'), true);
   assert.equal(f.timers.size, 0);
   sail.click();
-  assert.equal(f.timers.size, 1);
+  assert.equal(sail.attrs['aria-label'], 'Play sail animation');
+  f.intersect(sail, false);
+  f.intersect(sail);
+  assert.equal(sail.classList.contains('is-playing'), false);
+  sail.click();
+  assert.equal(sail.classList.contains('is-playing'), true);
 });
 
-test('An earlier manual play consumes the optional auto play without affecting reduced motion', () => {
-  const f = fixture({ autoplay: true, reduced: true });
+test('The legacy visibility fallback starts and stops only the visible portion of a page', () => {
+  const f = fixture({ autoplay: true, observer: false });
   const sail = f.buttons[1];
-  sail.listeners['editorial-motion-enter']();
-  assert.equal(f.timers.size, 0);
-  f.motion.matches = false;
-  f.motion.change();
-  sail.click();
-  f.finish();
-  sail.listeners['editorial-motion-enter']();
+  assert.equal(sail.classList.contains('is-playing'), true);
+  sail.rect = { left: 10, right: 74, top: 900, bottom: 944, width: 64, height: 44 };
+  f.window.listeners.scroll();
+  assert.equal(sail.classList.contains('is-playing'), false);
+  sail.rect = { left: 10, right: 74, top: 820, bottom: 864, width: 64, height: 44 };
+  f.window.listeners.scroll();
+  assert.equal(sail.classList.contains('is-playing'), true);
   assert.equal(f.timers.size, 0);
 });
 
 test('Reduced motion hides decorative controls and cancels an active or pending effect', () => {
-  const f = fixture({ reduced: true });
+  const f = fixture({ reduced: true, autoplay: true });
   assert.ok(f.buttons.every(button => button.hidden));
+  f.intersect(f.buttons[1]);
+  assert.equal(f.buttons[1].classList.contains('is-playing'), false);
   f.buttons[0].click();
   f.links[0].click();
   assert.equal(f.timers.size, 0);
   assert.equal(f.pending(), 0);
   f.motion.matches = false;
   f.motion.change();
-  f.buttons[0].click();
+  assert.equal(f.buttons[1].classList.contains('is-playing'), true);
   f.links[0].click();
   f.motion.matches = true;
   f.motion.change();
@@ -131,19 +162,38 @@ test('Reduced motion hides decorative controls and cancels an active or pending 
 
 test('Hidden tabs and pagehide stop effects rather than leaving timers or moving graphics', () => {
   const f = fixture();
-  for (const name of ['visibilitychange', 'pagehide']) {
-    f.document.hidden = false;
-    f.buttons[0].click();
+  const button = f.buttons[0];
+  f.intersect(button);
+  button.click();
+  for (const [stop, resume] of [
+    [() => { f.document.hidden = true; f.document.listeners.visibilitychange(); },
+      () => { f.document.hidden = false; f.document.listeners.visibilitychange(); }],
+    [f.window.listeners.pagehide, f.window.listeners.pageshow],
+  ]) {
     f.links[0].click();
-    if (name === 'visibilitychange') { f.document.hidden = true; f.document.listeners[name](); }
-    else f.window.listeners[name]();
+    f.intersect(f.years['news-2026'].item);
+    assert.equal(f.timers.size, 1);
+    stop();
     assert.equal(f.timers.size, 0);
     assert.equal(f.pending(), 0);
-    assert.equal(f.buttons[0].classList.contains('is-playing'), false);
+    assert.equal(button.classList.contains('is-playing'), false);
+    resume();
+    assert.equal(button.classList.contains('is-playing'), true);
   }
-  f.document.hidden = true;
-  f.buttons[0].click();
-  assert.equal(f.timers.size, 0);
+  button.click();
+  f.window.listeners.pagehide();
+  f.window.listeners.pageshow();
+  assert.equal(button.classList.contains('is-playing'), false);
+});
+
+test('The three motifs are CSS loops with a fixed playback control and no page-level refresh', () => {
+  const css = read('assets/site-signatures.css');
+  for (const name of ['signature-draw', 'signature-route', 'signature-sail', 'signature-wave', 'signature-node']) {
+    assert.match(css, new RegExp('animation: ' + name + ' [^;]*infinite paused'));
+  }
+  assert.match(css, /\.page-signature\.is-playing [^{]+\{ animation-play-state: running; \}/);
+  assert.match(read('_includes/page-signature.html'), /class="signature-control" aria-hidden="true"/);
+  assert.match(read('_includes/page-signature.html'), /data-signature-autoplay/);
 });
 
 test('Year jumps animate the destination only after arrival and keep native links intact', () => {
@@ -160,6 +210,63 @@ test('Year jumps animate the destination only after arrival and keep native link
   f.finish();
   assert.equal(item.classList.contains('is-year-pulsing'), false);
   assert.doesNotMatch(read('assets/site-signatures.js'), /preventDefault|location\.|fetch\(|setInterval/);
+});
+
+test('The paper bookmark responds to hover, focus and activation as a short single effect', () => {
+  const f = fixture({ withBookmark: true });
+  assert.equal(f.bookmark.hidden, false);
+  for (const event of ['mouseenter', 'focus', 'click']) {
+    f.bookmark.listeners[event]();
+    f.bookmark.click();
+    assert.equal(f.bookmark.classList.contains('is-bookmark-playing'), true);
+    assert.equal(f.timers.size, 1);
+    f.finish();
+    assert.equal(f.bookmark.classList.contains('is-bookmark-playing'), false);
+  }
+  f.bookmark.click();
+  f.document.hidden = true;
+  f.document.listeners.visibilitychange();
+  assert.equal(f.timers.size, 0);
+  assert.equal(f.bookmark.classList.contains('is-bookmark-playing'), false);
+  assert.match(read('publications/index.html'), /if section\.key == 'international-journals' %\}\s*<button[^>]*data-publication-bookmark/);
+});
+
+test('The News trace reaches the selected year and resets to the visible years after filtering', () => {
+  const f = fixture({ withYearTrack: true });
+  const [first, last] = f.links;
+  assert.equal(f.yearNav.styles['--news-year-visible'], '2');
+  first.click();
+  assert.equal(Number(f.yearTrack.styles['--news-year-progress']), 1 / 3);
+  assert.equal(f.yearTrack.classList.contains('is-year-drawing'), true);
+  assert.ok(first.hasAttribute('data-news-year-picked'));
+  last.click();
+  assert.equal(f.yearTrack.styles['--news-year-progress'], '1');
+  assert.ok(last.hasAttribute('data-news-year-picked'));
+  assert.equal(first.hasAttribute('data-news-year-picked'), false);
+  first.hidden = true;
+  f.filters[0].click();
+  assert.equal(f.yearNav.styles['--news-year-visible'], '1');
+  assert.equal(f.yearTrack.styles['--news-year-progress'], '0');
+  assert.equal(last.hasAttribute('data-news-year-picked'), false);
+  assert.equal(f.yearTrack.classList.contains('is-year-drawing'), false);
+  assert.equal(f.pending(), 0);
+  first.click();
+  assert.equal(f.yearTrack.styles['--news-year-progress'], '0');
+  last.click();
+  assert.equal(f.yearTrack.styles['--news-year-progress'], '1');
+  assert.match(read('assets/site-signatures.css'), /animation: signature-year-arrive /);
+});
+
+test('Reduced motion keeps year jumps and the selected year legible without playing either new effect', () => {
+  const f = fixture({ reduced: true, withBookmark: true, withYearTrack: true });
+  assert.equal(f.bookmark.hidden, true);
+  f.bookmark.click();
+  f.links[1].click();
+  assert.ok(f.links[1].hasAttribute('data-news-year-picked'));
+  assert.equal(f.yearTrack.styles['--news-year-progress'], '1');
+  assert.equal(f.yearTrack.classList.contains('is-year-drawing'), false);
+  assert.equal(f.pending(), 0);
+  assert.equal(f.timers.size, 0);
 });
 
 test('A new year choice, filtering or a hidden destination cannot trigger a stale pulse', () => {

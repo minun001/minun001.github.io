@@ -132,7 +132,7 @@ test('TGCA includes the three steps and leaves the complete SVG available withou
 
 test('Home keeps the former vision anchor and puts the research questions directly after the hero', () => {
   const html = read('_includes/home-research.html');
-  assert.match(html, /Play a vehicle trajectory animation[\s\S]*?<\/section>\s+<section[^>]+id="home-research"[\s\S]+id="research-vision"/);
+  assert.match(html, /kind='route' label='vehicle trajectory animation' autoplay=true[\s\S]*?<\/section>\s+<section[^>]+id="home-research"[\s\S]+id="research-vision"/);
   assert.doesNotMatch(html, /class="mobility-shell mobility-vision"|Explore the research program/);
 });
 

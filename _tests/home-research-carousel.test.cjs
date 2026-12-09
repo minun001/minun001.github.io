@@ -43,8 +43,8 @@ test("Home has one cinematic lead and Research owns the single automatic gallery
   assert.match(hero, /mobility-atlas\.webp[^>]*fetchpriority="high"/);
   assert.match(hero, /mobility-riverside-v2-small\.webp/);
   assert.match(hero, /Concept illustration/);
-  assert.match(hero, /<\/figure>\s*<div class="mobility-shell mobility-hero-caption">[\s\S]*Play a vehicle trajectory animation/);
-  assert.ok(hero.indexOf('>Explore Research') < hero.indexOf("Play a vehicle trajectory animation"));
+  assert.match(hero, /<\/figure>\s*<div class="mobility-shell mobility-hero-caption">[\s\S]*kind='route' label='vehicle trajectory animation' autoplay=true/);
+  assert.ok(hero.indexOf('>Explore Research') < hero.indexOf("kind='route'"));
   assert.doesNotMatch(homeTemplate, /data-research-carousel|Research highlights|Current &amp; past research/);
   assert.match(researchTemplate, /^research_gallery: true$/m);
   assert.match(researchTemplate, /include research-gallery\.html/);

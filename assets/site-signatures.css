@@ -7,6 +7,8 @@
 .signature-dock > .page-signature { justify-self: end; }
 
 .page-signature {
+  --signature-cycle: 6s;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -24,38 +26,105 @@
 .page-signature:hover { background: #edf2f7; }
 .page-signature:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .page-signature svg { width: 56px; height: 32px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.page-signature[data-page-signature="sail"] { --signature-cycle: 7.5s; }
+.page-signature[data-page-signature="graph"] { --signature-cycle: 6.5s; }
+.signature-control { position: absolute; top: 6px; right: 6px; opacity: .8; }
+.signature-control::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border: 4px solid transparent;
+  border-right: 0;
+  border-left: 6px solid currentColor;
+}
+.page-signature.is-enabled .signature-control::before {
+  width: 7px;
+  height: 8px;
+  border: 0;
+  border-inline: 2px solid currentColor;
+}
 .signature-track { opacity: .28; }
 .signature-trace { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .signature-traveler, .signature-node { fill: currentColor; stroke: none; }
 .signature-traveler { transform: translate(39px, 34px); }
 .signature-boat { transform: translateX(0); }
 .signature-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
-.page-signature.is-playing .signature-trace { animation: signature-draw 1.1s ease-out both; }
-.page-signature.is-playing .signature-traveler { animation: signature-route 1.1s linear both; }
-.page-signature.is-playing .signature-boat { animation: signature-sail 1.1s ease-in-out both; }
-.page-signature.is-playing .signature-node { animation: signature-node 1.1s ease-in-out both; }
-.page-signature.is-playing .signature-node:nth-of-type(2) { animation-delay: .12s; }
-.page-signature.is-playing .signature-node:nth-of-type(3) { animation-delay: .24s; }
+.publication-bookmark .bookmark-back { opacity: .34; }
+.publication-bookmark .bookmark-paper > path:first-child { fill: var(--bg-page); }
+.publication-bookmark .bookmark-ribbon { fill: currentColor; stroke: none; opacity: .72; }
 .news-page .timeline-item.is-year-pulsing:after { animation: signature-year .9s ease-out; }
 .pub-author-self { color: #103a63; font-weight: 700; background-image: linear-gradient(#3973a7, #3973a7); background-size: 0% 1px; background-repeat: no-repeat; background-position: left bottom; transition: background-size .45s ease; }
 .pub-author-self:hover, .pub-item:focus-within .pub-author-self { background-size: 100% 1px; }
-@keyframes signature-draw { to { stroke-dashoffset: 0; } }
+@keyframes signature-draw {
+  0%, 12% { stroke-dashoffset: 1; opacity: 0; }
+  68%, 77% { stroke-dashoffset: 0; opacity: 1; }
+  94%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
 @keyframes signature-route {
-  0% { transform: translate(39px, 34px); }
-  30% { transform: translate(42px, 25px); }
-  65% { transform: translate(50px, 19px); }
-  100% { transform: translate(57px, 14px); }
+  0%, 10% { transform: translate(39px, 34px); opacity: 0; }
+  18% { transform: translate(39px, 34px); opacity: 1; }
+  38% { transform: translate(42px, 25px); opacity: 1; }
+  56% { transform: translate(50px, 19px); opacity: 1; }
+  70%, 77% { transform: translate(57px, 14px); opacity: 1; }
+  94%, 100% { transform: translate(57px, 14px); opacity: 0; }
 }
 @keyframes signature-sail {
   0%, 100% { transform: translate(0, 0); }
-  48% { transform: translate(15px, -3px); }
-  72% { transform: translate(9px, 1px); }
+  48% { transform: translate(15px, -2px); }
+  72% { transform: translate(9px, .75px); }
 }
-@keyframes signature-node { 0%, 100% { opacity: .5; } 45% { opacity: 1; } }
+@keyframes signature-wave {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.2px); }
+}
+@keyframes signature-node { 0%, 100% { opacity: .6; } 45% { opacity: 1; } }
 @keyframes signature-year { 0% { box-shadow: 0 0 0 0 rgba(57,115,167,.45); } 100% { box-shadow: 0 0 0 15px rgba(57,115,167,0); } }
+@keyframes signature-bookmark-paper {
+  0%, 100% { transform: translate(0, 0); }
+  40%, 65% { transform: translate(4px, -2px); }
+}
+@keyframes signature-bookmark-ribbon {
+  0%, 100% { transform: translate(0, 0); opacity: .72; }
+  28% { transform: translate(3px, -7px); opacity: 0; }
+  55%, 70% { transform: translate(4px, 0); opacity: 1; }
+}
+@keyframes signature-year-connect {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(var(--news-year-progress, 0)); }
+}
+@keyframes signature-year-arrive {
+  0% { transform: scaleY(0); opacity: 0; }
+  55% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .page-signature { transition: transform .16s ease; }
   .page-signature:active { transform: scale(.96); }
+  .page-signature .signature-trace { animation: signature-draw var(--signature-cycle) ease-in-out infinite paused; }
+  .page-signature .signature-traveler { animation: signature-route var(--signature-cycle) linear infinite paused; }
+  .page-signature .signature-boat { animation: signature-sail var(--signature-cycle) ease-in-out infinite paused; }
+  .page-signature[data-page-signature="sail"] .signature-track { animation: signature-wave var(--signature-cycle) ease-in-out infinite paused; }
+  .page-signature .signature-node { animation: signature-node var(--signature-cycle) ease-in-out infinite paused both; }
+  .page-signature .signature-node:nth-of-type(2) { animation-delay: .18s; }
+  .page-signature .signature-node:nth-of-type(3) { animation-delay: .36s; }
+  .page-signature.is-playing :is(.signature-trace, .signature-traveler, .signature-boat, .signature-track, .signature-node) { animation-play-state: running; }
+  .publication-bookmark.is-bookmark-playing .bookmark-paper { animation: signature-bookmark-paper 1.05s ease-in-out both; }
+  .publication-bookmark.is-bookmark-playing .bookmark-ribbon { animation: signature-bookmark-ribbon 1.05s ease-in-out both; }
+  .news-year-track.is-year-drawing .news-year-trace { animation: signature-year-connect .56s cubic-bezier(.2,.75,.35,1) both; }
+  body.page-news .news-page .timeline-item.is-year-pulsing::before {
+    content: "";
+    position: absolute;
+    display: block;
+    top: -.8rem;
+    left: calc(var(--news-axis) - var(--news-indent));
+    width: 2px;
+    height: 1.55rem;
+    background: var(--mobility-blue);
+    transform-origin: top center;
+    pointer-events: none;
+    animation: signature-year-arrive .85s ease-out both;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .signature-dock { grid-template-columns: minmax(0, 1fr); }

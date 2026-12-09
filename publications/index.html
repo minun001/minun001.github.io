@@ -52,6 +52,8 @@ mobility_design: true
   .pub-section{display:grid;gap:1rem;scroll-margin-top:var(--section-anchor-offset)}
   .pub-section-head{padding-top:clamp(.65rem,2vw,1.4rem)}
   .pub-section-head h2{margin:0;font-size:clamp(1.55rem,3vw,2.55rem);font-weight:800;letter-spacing:-.043em;line-height:1.15;text-wrap:pretty}
+  .pub-bookmark-heading{display:grid;grid-template-columns:minmax(0,max-content) 64px;align-items:center;gap:.65rem}
+  @media(prefers-reduced-motion:reduce){.pub-bookmark-heading{grid-template-columns:minmax(0,1fr)}}
   .pub-metrics-note{margin:.45rem 0 0;color:var(--text-soft);font-size:.875rem;line-height:1.5}
   .pub-section-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
   body.page-publications .pub-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,22%);gap:.6rem clamp(1.4rem,4vw,3rem);align-content:start;align-items:start;min-width:0;padding:clamp(1.35rem,3vw,2.35rem) 0;border:0;border-top:1px solid var(--border-soft);border-radius:0;background:transparent;box-shadow:none;scroll-margin-top:var(--section-anchor-offset)}
@@ -221,7 +223,22 @@ mobility_design: true
   {% for section in publication_archive.sections %}
   <section class="pub-section" id="{{ section.key }}" data-publication-section>
     <div class="pub-section-head">
-      <h2 data-editorial-motion="rule">{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</h2>
+      <div{% if section.key == 'international-journals' %} class="pub-bookmark-heading"{% endif %}>
+        <h2 data-editorial-motion="rule">{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</h2>
+        {% if section.key == 'international-journals' %}
+        <button class="page-signature publication-bookmark" type="button" data-publication-bookmark aria-label="Play paper bookmark animation" title="Play paper bookmark animation" hidden>
+          <svg viewBox="0 0 96 40" aria-hidden="true" focusable="false">
+            <path class="bookmark-back" d="M29 8H54V33H29Z"/>
+            <g class="bookmark-paper">
+              <path d="M39 6H59L66 13V36H39ZM59 6V13H66"/>
+              <path class="signature-track" d="M45 18H53M45 23H53M45 28H51"/>
+            </g>
+            <path class="bookmark-ribbon" d="M57 17H62V33L59.5 30.5L57 33Z"/>
+          </svg>
+          <span class="signature-control" aria-hidden="true"></span>
+        </button>
+        {% endif %}
+      </div>
       {% if section.key == 'international-journals' %}
       <p class="pub-metrics-note">Journal metrics are separate from paper citation counts. Source links show the data year.</p>
       {% endif %}

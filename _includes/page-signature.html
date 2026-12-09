@@ -1,4 +1,4 @@
-<button class="page-signature" type="button" data-page-signature="{{ include.kind | escape }}"{% if include.autoplay %} data-motion-on-enter{% endif %} aria-label="{{ include.label | escape }}" title="{{ include.label | escape }}" hidden>
+<button class="page-signature" type="button" data-page-signature="{{ include.kind | escape }}" data-signature-label="{{ include.label | escape }}"{% if include.autoplay %} data-signature-autoplay{% endif %} aria-label="Play {{ include.label | escape }}" title="Play {{ include.label | escape }}" hidden>
   <svg viewBox="0 0 96 40" aria-hidden="true" focusable="false">
     {% case include.kind %}
     {% when 'route' %}
@@ -20,4 +20,5 @@
     <circle class="signature-node" cx="82" cy="29" r="4"/>
     {% endcase %}
   </svg>
+  <span class="signature-control" aria-hidden="true"></span>
 </button>
