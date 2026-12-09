@@ -261,6 +261,10 @@ mobility_design: true
         {% if section.key == 'domestic-conferences' %}
         <p class="pub-record-year">{% if item.conference_month %}<time datetime="{{ item.conference_month | escape }}">{{ item.conference_month | append: '-01' | date: '%b. %Y' }}</time>{% else %}{{ item.year }}{% endif %}</p>
         <h3>{{ item.title | escape }}</h3>
+        {% assign conference_authors = item.authors | default: '' | strip %}
+        {% if conference_authors != '' %}
+        <p class="pub-note pub-record-authors"><span class="sr-only">Authors: </span>{% include publication-authors.html authors=conference_authors %}</p>
+        {% endif %}
         {% else %}
         <p class="pub-record-year">{{ item.year }} <span class="pub-record-kind">{% if section.key contains 'journals' %}Journal article{% else %}Conference paper{% endif %}</span></p>
         <h3>{% if fulltext %}<a href="{{ fulltext.path | relative_url }}">{{ item.title | escape }}</a>{% else %}{{ item.title | escape }}{% endif %}</h3>

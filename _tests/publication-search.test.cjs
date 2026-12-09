@@ -125,6 +125,16 @@ test('Domestic conferences use a number-only count through search and reset', ()
   assert.equal(f.summaries[0].nodes['[data-publication-summary-count]'].textContent, '2 papers');
 });
 
+test('Domestic conference cards show the shared author list beneath the date and title', () => {
+  const html = readFileSync(join(__dirname, '../publications/index.html'), 'utf8');
+  const compact = html.match(/\{% if section\.key == 'domestic-conferences' %\}\s+(<p class="pub-record-year">[\s\S]*?)\{% else %\}\s+<p class="pub-record-year">/);
+  assert.ok(compact);
+  const [, branch] = compact;
+  assert.match(branch, /<h3>\{\{ item\.title \| escape \}\}<\/h3>\s*\{% assign conference_authors = item\.authors \| default: '' \| strip %\}\s*\{% if conference_authors != '' %\}/);
+  assert.match(branch, /<p class="pub-note pub-record-authors">.*\{% include publication-authors\.html authors=conference_authors %\}<\/p>/);
+  assert.doesNotMatch(branch, /pub-meta|pub-details|data-publication-citations/);
+});
+
 test('Single-match search disables empty category targets and does not duplicate the record', () => {
   const f = fixture();
   f.summaries[1].classList.toggle('is-active', true);
