@@ -218,7 +218,11 @@ test('Publication headings do not include the bookmark, and metrics keep Q, IF, 
     assert.doesNotMatch(read(file), /publication-bookmark|signature-bookmark/);
   }
   assert.match(publications, /journal_metrics\.rank > 0 and journal_metrics\.category_total >= journal_metrics\.rank/);
-  assert.match(publications, /journal_metrics\.rank \| times: 100\.0 \| divided_by: journal_metrics\.category_total \s*%\}\s*\{% if journal_rank_percent <= 25 %\}\s*\{% assign journal_top_label = journal_rank_percent \| round: 1/);
+  assert.match(publications, /assign journal_rank_percent = journal_metrics\.rank \| times: 100\.0 \| divided_by: journal_metrics\.category_total %\}/);
+  const bands = [...publications.matchAll(/(?:if|elsif) journal_rank_percent <= (\d+) %\}\s*\{% assign journal_top_band = (\d+) %\}/g)];
+  assert.deepEqual(bands.map(match => match.slice(1)), [1, 5, 10, 25].map(n => [String(n), String(n)]));
+  assert.match(publications, /capture journal_top_details[^\n]*journal_rank_percent \| round: 1/);
+  assert.match(publications, /title="\{\{ journal_top_details \| escape \}\}" aria-label="\{\{ journal_top_label \| escape \}\}; \{\{ journal_top_details \| escape \}\}/);
   assert.match(publications, /capture journal_source_label[^\n]*if journal_rank_percent and journal_metrics\.category/);
   const row = publications.slice(publications.indexOf('<span class="pub-journal-metrics">'));
   assert.deepEqual([...row.matchAll(/class="pub-journal-chip pub-journal-chip--(\w+)"/g)].map(match => match[1]), ['quartile', 'if', 'top']);

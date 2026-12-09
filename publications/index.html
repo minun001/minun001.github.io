@@ -223,7 +223,7 @@ mobility_design: true
     <div class="pub-section-head">
       <h2 data-editorial-motion="rule">{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</h2>
       {% if section.key == 'international-journals' %}
-      <p class="pub-metrics-note">JCR metrics describe journals, not papers. Top % is shown only for the top 25% in the best verified JIF category.</p>
+      <p class="pub-metrics-note">JCR metrics describe journals, not papers. Top badges use the smallest matching band (1%, 5%, 10%, or 25%) in the best verified JIF category.</p>
       {% endif %}
     </div>
     <div class="pub-section-grid" data-publication-grid="{{ section.key }}">
@@ -234,11 +234,17 @@ mobility_design: true
       {% assign display_venue = fulltext.conference | default: item.venue %}
       {% assign journal_metrics = item.journal_metrics %}
       {% assign journal_rank_percent = nil %}
-      {% assign journal_top_label = nil %}
+      {% assign journal_top_band = nil %}
       {% if journal_metrics.rank > 0 and journal_metrics.category_total >= journal_metrics.rank %}
         {% assign journal_rank_percent = journal_metrics.rank | times: 100.0 | divided_by: journal_metrics.category_total %}
-        {% if journal_rank_percent <= 25 %}
-          {% assign journal_top_label = journal_rank_percent | round: 1 | prepend: 'Top ' | append: '%' %}
+        {% if journal_rank_percent <= 1 %}
+          {% assign journal_top_band = 1 %}
+        {% elsif journal_rank_percent <= 5 %}
+          {% assign journal_top_band = 5 %}
+        {% elsif journal_rank_percent <= 10 %}
+          {% assign journal_top_band = 10 %}
+        {% elsif journal_rank_percent <= 25 %}
+          {% assign journal_top_band = 25 %}
         {% endif %}
       {% endif %}
       {% assign publication_scholar_url = item.scholar_url | default: fulltext.scholar_url %}
@@ -262,7 +268,7 @@ mobility_design: true
           <div class="pub-meta-row">
             <span class="pub-meta-label">{% if section.key contains 'journals' %}Journal{% else %}Venue{% endif %}</span>
             <span class="pub-meta-value">
-              {% if journal_metrics.if_label or journal_metrics.quartile_label or journal_top_label %}
+              {% if journal_metrics.if_label or journal_metrics.quartile_label or journal_top_band %}
               <span class="pub-journal-line">
                 <span class="pub-journal-name">{{ display_venue | escape }}</span>
                 <span class="pub-journal-metrics">
@@ -272,8 +278,10 @@ mobility_design: true
                   {% if journal_metrics.if_label %}
                   <button type="button" class="pub-journal-chip pub-journal-chip--if" aria-label="{{ journal_metrics.if_label | escape }}{% if journal_metrics.data_year %} ({{ journal_metrics.data_year }}){% endif %}: play celebration">{{ journal_metrics.if_label | escape }}</button>
                   {% endif %}
-                  {% if journal_top_label %}
-                  <button type="button" class="pub-journal-chip pub-journal-chip--top" title="{{ journal_metrics.rank }} of {{ journal_metrics.category_total }}{% if journal_metrics.category %} in {{ journal_metrics.category | escape }}{% endif %}" aria-label="{{ journal_top_label | escape }}, {{ journal_metrics.rank }} of {{ journal_metrics.category_total }}{% if journal_metrics.category %} in {{ journal_metrics.category | escape }}{% endif %}: play celebration">{{ journal_top_label | escape }}</button>
+                  {% if journal_top_band %}
+                  {% assign journal_top_label = journal_top_band | prepend: 'Top ' | append: '%' %}
+                  {% capture journal_top_details %}Rank share: {{ journal_rank_percent | round: 1 }}% ({{ journal_metrics.rank }} of {{ journal_metrics.category_total }}{% if journal_metrics.category %} in {{ journal_metrics.category }}{% endif %}){% endcapture %}
+                  <button type="button" class="pub-journal-chip pub-journal-chip--top" title="{{ journal_top_details | escape }}" aria-label="{{ journal_top_label | escape }}; {{ journal_top_details | escape }}: play celebration">{{ journal_top_label | escape }}</button>
                   {% endif %}
                 </span>
                 {% if journal_metrics.source_url %}
