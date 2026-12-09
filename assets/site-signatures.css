@@ -50,9 +50,6 @@
 .signature-traveler { transform: translate(39px, 34px); }
 .signature-boat { transform: translateX(0); }
 .signature-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1rem; }
-.publication-bookmark .bookmark-back { opacity: .34; }
-.publication-bookmark .bookmark-paper > path:first-child { fill: var(--bg-page); }
-.publication-bookmark .bookmark-ribbon { fill: currentColor; stroke: none; opacity: .72; }
 .news-page .timeline-item.is-year-pulsing:after { animation: signature-year .9s ease-out; }
 .pub-author-self { color: #103a63; font-weight: 700; background-image: linear-gradient(#3973a7, #3973a7); background-size: 0% 1px; background-repeat: no-repeat; background-position: left bottom; transition: background-size .45s ease; }
 .pub-author-self:hover, .pub-item:focus-within .pub-author-self { background-size: 100% 1px; }
@@ -80,15 +77,6 @@
 }
 @keyframes signature-node { 0%, 100% { opacity: .6; } 45% { opacity: 1; } }
 @keyframes signature-year { 0% { box-shadow: 0 0 0 0 rgba(57,115,167,.45); } 100% { box-shadow: 0 0 0 15px rgba(57,115,167,0); } }
-@keyframes signature-bookmark-paper {
-  0%, 100% { transform: translate(0, 0); }
-  40%, 65% { transform: translate(4px, -2px); }
-}
-@keyframes signature-bookmark-ribbon {
-  0%, 100% { transform: translate(0, 0); opacity: .72; }
-  28% { transform: translate(3px, -7px); opacity: 0; }
-  55%, 70% { transform: translate(4px, 0); opacity: 1; }
-}
 @keyframes signature-year-connect {
   from { transform: scaleX(0); }
   to { transform: scaleX(var(--news-year-progress, 0)); }
@@ -109,8 +97,6 @@
   .page-signature .signature-node:nth-of-type(2) { animation-delay: .18s; }
   .page-signature .signature-node:nth-of-type(3) { animation-delay: .36s; }
   .page-signature.is-playing :is(.signature-trace, .signature-traveler, .signature-boat, .signature-track, .signature-node) { animation-play-state: running; }
-  .publication-bookmark.is-bookmark-playing .bookmark-paper { animation: signature-bookmark-paper 1.05s ease-in-out both; }
-  .publication-bookmark.is-bookmark-playing .bookmark-ribbon { animation: signature-bookmark-ribbon 1.05s ease-in-out both; }
   .news-year-track.is-year-drawing .news-year-trace { animation: signature-year-connect .56s cubic-bezier(.2,.75,.35,1) both; }
   body.page-news .news-page .timeline-item.is-year-pulsing::before {
     content: "";
@@ -131,6 +117,6 @@
   .page-signature { display: none !important; }
   .page-signature *, .news-page .timeline-item.is-year-pulsing:after { animation: none !important; }
   .pub-chip-burst, .news-badge-burst { display: none; }
-  .pub-journal-chip:hover, .pub-journal-chip:focus-visible, .news-badge.award:hover, .news-badge.award:focus-visible { transform: none; }
+  .news-badge.award:hover, .news-badge.award:focus-visible { transform: none; }
   .pub-author-self { transition: none; }
 }

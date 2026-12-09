@@ -890,25 +890,6 @@
       });
     }
 
-    document.addEventListener('pointerover', function (event) {
-      var target = event.target;
-      if (!(target instanceof Element)) return;
-      var chip = target.closest('.pub-journal-chip');
-      if (!chip) return;
-
-      var from = event.relatedTarget;
-      if (from instanceof Element && chip.contains(from)) return;
-      triggerChipBurst(chip);
-    });
-
-    document.addEventListener('focusin', function (event) {
-      var target = event.target;
-      if (!(target instanceof Element)) return;
-      var chip = target.closest('.pub-journal-chip');
-      if (!chip) return;
-      triggerChipBurst(chip);
-    });
-
     document.addEventListener('click', function (event) {
       var target = event.target;
       if (!(target instanceof Element)) return;

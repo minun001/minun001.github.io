@@ -3,11 +3,9 @@
     var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     var signatures = new Map();
     var yearPulses = new Map();
-    var bookmark = document.querySelector('[data-publication-bookmark]');
     var yearNav = document.querySelector('[data-news-year-nav]');
     var yearTrack = yearNav && yearNav.querySelector('[data-news-year-track]');
     var yearLinks = Array.from(document.querySelectorAll('.news-jump a[href^="#"]'));
-    var bookmarkTimer = null;
     var pickedYear = null;
     var pendingYear = null;
     var suspended = false;
@@ -77,19 +75,6 @@
       yearPulses.clear();
     }
 
-    function stopBookmark() {
-      if (!bookmark) return;
-      if (bookmarkTimer !== null) window.clearTimeout(bookmarkTimer);
-      bookmarkTimer = null;
-      bookmark.classList.remove('is-bookmark-playing');
-    }
-
-    function playBookmark() {
-      if (!canAnimate() || bookmarkTimer !== null) return;
-      bookmark.classList.add('is-bookmark-playing');
-      bookmarkTimer = window.setTimeout(stopBookmark, 1050);
-    }
-
     function updateYearTrack() {
       var available = yearLinks.filter(function (link) { return !link.hidden; });
       yearNav.style.setProperty('--news-year-visible', available.length || 1);
@@ -124,7 +109,6 @@
     }
 
     function stopTransientEffects() {
-      stopBookmark();
       stopYearPulses();
       if (yearTrack) yearTrack.classList.remove('is-year-drawing');
     }
@@ -143,7 +127,6 @@
     function syncMotion() {
       stopTransientEffects();
       signatures.forEach(function (_, button) { button.hidden = motion.matches; });
-      if (bookmark) bookmark.hidden = motion.matches;
       syncPlayback();
     }
 
@@ -160,11 +143,6 @@
     if (!visibility && signatures.size) {
       window.addEventListener('scroll', syncPlayback, { passive: true });
       window.addEventListener('resize', syncPlayback);
-    }
-    if (bookmark) {
-      bookmark.addEventListener('mouseenter', playBookmark);
-      bookmark.addEventListener('focus', playBookmark);
-      bookmark.addEventListener('click', playBookmark);
     }
     yearLinks.forEach(function (link) {
       link.addEventListener('click', function () {

@@ -6,7 +6,7 @@ const { runInNewContext } = require('node:vm');
 
 const read = path => readFileSync(join(__dirname, '..', path), 'utf8');
 
-function fixture({ reduced = false, observer = true, autoplay = false, withBookmark = false, withYearTrack = false } = {}) {
+function fixture({ reduced = false, observer = true, autoplay = false, withYearTrack = false } = {}) {
   class Element {
     constructor(attrs = {}) {
       this.attrs = attrs;
@@ -37,7 +37,6 @@ function fixture({ reduced = false, observer = true, autoplay = false, withBookm
   if (autoplay) buttons[1].setAttribute('data-signature-autoplay', '');
   const links = ['2026', '2025'].map(year => new Element({ href: '#news-' + year }));
   const filters = [new Element()];
-  const bookmark = withBookmark ? new Element() : null;
   const yearTrack = withYearTrack ? new Element() : null;
   const yearNav = withYearTrack ? new Element() : null;
   if (yearNav) yearNav.querySelector = () => yearTrack;
@@ -51,7 +50,7 @@ function fixture({ reduced = false, observer = true, autoplay = false, withBookm
     hidden: false, listeners: {},
     addEventListener(name, fn) { this.listeners[name] = fn; },
     getElementById: id => years[id],
-    querySelector: selector => selector === '[data-publication-bookmark]' ? bookmark : selector === '[data-news-year-nav]' ? yearNav : null,
+    querySelector: selector => selector === '[data-news-year-nav]' ? yearNav : null,
     querySelectorAll: selector => selector === '[data-page-signature]' ? buttons : selector === '[data-news-filter]' ? filters : links,
   };
   const motion = { matches: reduced, addEventListener(_name, fn) { this.change = fn; } };
@@ -75,7 +74,7 @@ function fixture({ reduced = false, observer = true, autoplay = false, withBookm
   runInNewContext(read('assets/site-signatures.js'), context);
   document.listeners.DOMContentLoaded();
   return {
-    buttons, links, filters, years, document, window, motion, timers, bookmark, yearNav, yearTrack,
+    buttons, links, filters, years, document, window, motion, timers, yearNav, yearTrack,
     intersect(target, isIntersecting = true, intersectionRatio = isIntersecting ? 1 : 0) {
       observers[buttons.includes(target) ? 1 : 0].callback([{ target, isIntersecting, intersectionRatio }]);
     },
@@ -212,23 +211,16 @@ test('Year jumps animate the destination only after arrival and keep native link
   assert.doesNotMatch(read('assets/site-signatures.js'), /preventDefault|location\.|fetch\(|setInterval/);
 });
 
-test('The paper bookmark responds to hover, focus and activation as a short single effect', () => {
-  const f = fixture({ withBookmark: true });
-  assert.equal(f.bookmark.hidden, false);
-  for (const event of ['mouseenter', 'focus', 'click']) {
-    f.bookmark.listeners[event]();
-    f.bookmark.click();
-    assert.equal(f.bookmark.classList.contains('is-bookmark-playing'), true);
-    assert.equal(f.timers.size, 1);
-    f.finish();
-    assert.equal(f.bookmark.classList.contains('is-bookmark-playing'), false);
+test('Publication headings do not include the bookmark, and metrics keep Q, IF, then rank share', () => {
+  const publications = read('publications/index.html');
+  assert.match(publications, /class="pub-section-head">\s*<h2 data-editorial-motion="rule">/);
+  for (const file of ['publications/index.html', 'assets/site-signatures.js', 'assets/site-signatures.css']) {
+    assert.doesNotMatch(read(file), /publication-bookmark|signature-bookmark/);
   }
-  f.bookmark.click();
-  f.document.hidden = true;
-  f.document.listeners.visibilitychange();
-  assert.equal(f.timers.size, 0);
-  assert.equal(f.bookmark.classList.contains('is-bookmark-playing'), false);
-  assert.match(read('publications/index.html'), /if section\.key == 'international-journals' %\}\s*<button[^>]*data-publication-bookmark/);
+  assert.match(publications, /journal_metrics\.rank > 0 and journal_metrics\.category_total >= journal_metrics\.rank/);
+  assert.match(publications, /journal_metrics\.rank \| times: 100\.0 \| divided_by: journal_metrics\.category_total \| round: 1/);
+  const row = publications.slice(publications.indexOf('<span class="pub-journal-metrics">'));
+  assert.deepEqual([...row.matchAll(/class="pub-journal-chip pub-journal-chip--(\w+)"/g)].map(match => match[1]), ['quartile', 'if', 'top']);
 });
 
 test('The News trace reaches the selected year and resets to the visible years after filtering', () => {
@@ -257,10 +249,8 @@ test('The News trace reaches the selected year and resets to the visible years a
   assert.match(read('assets/site-signatures.css'), /animation: signature-year-arrive /);
 });
 
-test('Reduced motion keeps year jumps and the selected year legible without playing either new effect', () => {
-  const f = fixture({ reduced: true, withBookmark: true, withYearTrack: true });
-  assert.equal(f.bookmark.hidden, true);
-  f.bookmark.click();
+test('Reduced motion keeps year jumps and the selected year legible without animating', () => {
+  const f = fixture({ reduced: true, withYearTrack: true });
   f.links[1].click();
   assert.ok(f.links[1].hasAttribute('data-news-year-picked'));
   assert.equal(f.yearTrack.styles['--news-year-progress'], '1');
@@ -312,7 +302,7 @@ test('Author emphasis matches the complete owner name at render time without edi
 test('Buttons use native keyboard semantics, preserve colors and reserve News fireworks for awards', () => {
   const publications = read('publications/index.html');
   for (const kind of ['top', 'quartile', 'if']) {
-    assert.match(publications, new RegExp(`<button type="button" class="pub-journal-chip pub-journal-chip--${kind}" aria-label=`));
+    assert.match(publications, new RegExp(`<button type="button" class="pub-journal-chip pub-journal-chip--${kind}"[^>]* aria-label=`));
   }
   const news = read('news/index.html');
   assert.ok((news.match(/<button type="button" class="news-badge award"/g) || []).length > 0);
@@ -401,16 +391,22 @@ function burstFixture(reduced = false) {
   };
 }
 
-test('Publication focus and click keep colored fireworks, suppress duplicates and remove particles', () => {
+test('Publication badges only celebrate on activation, suppress duplicates and remove particles', () => {
   const f = burstFixture();
-  const chip = f.element(['pub-journal-chip', 'pub-journal-chip--top']);
-  f.emit('focusin', chip);
-  f.emit('click', chip);
-  assert.equal(f.bursts.length, 1);
-  assert.equal(f.bursts[0].children.length, 12);
-  assert.equal(f.bursts[0].attrs['aria-hidden'], 'true');
+  for (const kind of ['top', 'quartile', 'if']) {
+    const chip = f.element(['pub-journal-chip', 'pub-journal-chip--' + kind]);
+    const count = f.bursts.length;
+    f.emit('pointerover', chip);
+    f.emit('focusin', chip);
+    assert.equal(f.bursts.length, count);
+    f.emit('click', chip);
+    f.emit('click', chip);
+    assert.equal(f.bursts.length, count + 1);
+    assert.equal(f.bursts[count].children.length, 12);
+    assert.equal(f.bursts[count].attrs['aria-hidden'], 'true');
+  }
   f.timers.forEach(fn => fn());
-  assert.equal(f.bursts[0].removed, true);
+  assert.ok(f.bursts.every(burst => burst.removed));
 });
 
 test('Only News awards celebrate on focus or tap; informational badges no longer burst', () => {
@@ -438,7 +434,7 @@ test('Reduced motion suppresses both publication and award particle effects', ()
 test('Fireworks follow their badge during keyboard scrolling and remove tracking listeners', () => {
   const f = burstFixture();
   const chip = f.element(['pub-journal-chip', 'pub-journal-chip--top']);
-  f.emit('focusin', chip);
+  f.emit('click', chip);
   assert.equal(f.bursts[0].style.top, '25px');
   chip.rect.top = 210;
   for (const fn of f.windowEvents.get('scroll')) fn();
