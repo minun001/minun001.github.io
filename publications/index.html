@@ -223,7 +223,7 @@ mobility_design: true
     <div class="pub-section-head">
       <h2 data-editorial-motion="rule">{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</h2>
       {% if section.key == 'international-journals' %}
-      <p class="pub-metrics-note">JCR metrics describe journals, not papers. Top % is rank divided by category size, using the best verified JIF category.</p>
+      <p class="pub-metrics-note">JCR metrics describe journals, not papers. Top % is shown only for the top 25% in the best verified JIF category.</p>
       {% endif %}
     </div>
     <div class="pub-section-grid" data-publication-grid="{{ section.key }}">
@@ -233,10 +233,13 @@ mobility_design: true
       {% assign fulltext = site.data.publication_fulltexts[item.id] %}
       {% assign display_venue = fulltext.conference | default: item.venue %}
       {% assign journal_metrics = item.journal_metrics %}
+      {% assign journal_rank_percent = nil %}
       {% assign journal_top_label = nil %}
       {% if journal_metrics.rank > 0 and journal_metrics.category_total >= journal_metrics.rank %}
-        {% assign journal_top_percent = journal_metrics.rank | times: 100.0 | divided_by: journal_metrics.category_total | round: 1 %}
-        {% assign journal_top_label = journal_top_percent | prepend: 'Top ' | append: '%' %}
+        {% assign journal_rank_percent = journal_metrics.rank | times: 100.0 | divided_by: journal_metrics.category_total %}
+        {% if journal_rank_percent <= 25 %}
+          {% assign journal_top_label = journal_rank_percent | round: 1 | prepend: 'Top ' | append: '%' %}
+        {% endif %}
       {% endif %}
       {% assign publication_scholar_url = item.scholar_url | default: fulltext.scholar_url %}
       {% assign has_verified_citations = false %}
@@ -274,7 +277,7 @@ mobility_design: true
                   {% endif %}
                 </span>
                 {% if journal_metrics.source_url %}
-                {% capture journal_source_label %}{% if journal_metrics.data_year %}{{ journal_metrics.data_year }} JCR{% else %}Metrics source{% endif %}{% if journal_top_label and journal_metrics.category %}: {{ journal_metrics.category }} ({{ journal_metrics.rank }}/{{ journal_metrics.category_total }}){% endif %}{% endcapture %}
+                {% capture journal_source_label %}{% if journal_metrics.data_year %}{{ journal_metrics.data_year }} JCR{% else %}Metrics source{% endif %}{% if journal_rank_percent and journal_metrics.category %}: {{ journal_metrics.category }} ({{ journal_metrics.rank }}/{{ journal_metrics.category_total }}){% endif %}{% endcapture %}
                 <a class="pub-metrics-source" href="{{ journal_metrics.source_url | escape }}" target="_blank" rel="noopener" aria-label="{{ journal_source_label | escape }}; source for {{ display_venue | escape }} journal metrics">{{ journal_source_label | escape }}</a>
                 {% endif %}
               </span>

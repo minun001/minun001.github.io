@@ -218,7 +218,8 @@ test('Publication headings do not include the bookmark, and metrics keep Q, IF, 
     assert.doesNotMatch(read(file), /publication-bookmark|signature-bookmark/);
   }
   assert.match(publications, /journal_metrics\.rank > 0 and journal_metrics\.category_total >= journal_metrics\.rank/);
-  assert.match(publications, /journal_metrics\.rank \| times: 100\.0 \| divided_by: journal_metrics\.category_total \| round: 1/);
+  assert.match(publications, /journal_metrics\.rank \| times: 100\.0 \| divided_by: journal_metrics\.category_total \s*%\}\s*\{% if journal_rank_percent <= 25 %\}\s*\{% assign journal_top_label = journal_rank_percent \| round: 1/);
+  assert.match(publications, /capture journal_source_label[^\n]*if journal_rank_percent and journal_metrics\.category/);
   const row = publications.slice(publications.indexOf('<span class="pub-journal-metrics">'));
   assert.deepEqual([...row.matchAll(/class="pub-journal-chip pub-journal-chip--(\w+)"/g)].map(match => match[1]), ['quartile', 'if', 'top']);
 });
