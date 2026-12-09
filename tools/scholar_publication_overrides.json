@@ -20,11 +20,14 @@
       "summary": "This paper proposes a deep-learning approach for photovoltaic power forecasting in South Korea with an emphasis on stable national-scale prediction performance.",
       "details": "Volume 13, Issue 11 | Article 2071 | 2024",
       "journal_metrics": {
-        "top_percent": 24,
-        "top_label": "Top 24%",
+        "data_year": 2025,
+        "source_url": "https://www.mdpi.com/journal/electronics/news-and-conferences/news/17132",
         "quartile_label": "Q2",
-        "impact_factor": "2.6",
-        "if_label": "IF 2.6"
+        "category": "Engineering, Electrical & Electronic",
+        "rank": 174,
+        "category_total": 369,
+        "impact_factor": "2.9",
+        "if_label": "IF 2.9"
       },
       "doi": "10.3390/electronics13112071",
       "image": "/assets/img/electronics-13-02071-g002-550.jpg",
@@ -39,11 +42,10 @@
       "summary": "This paper introduces an adaptive photovoltaic forecasting framework that connects plant-level prediction accuracy with scalable energy-management workflows.",
       "details": "Volume 391 | Article 125848 | 2025",
       "journal_metrics": {
-        "top_percent": 7,
-        "top_label": "Top 7%",
-        "quartile_label": "Q1",
-        "impact_factor": "11.0",
-        "if_label": "IF 11.0"
+        "data_year": 2025,
+        "source_url": "https://www.sciencedirect.com/journal/applied-energy",
+        "impact_factor": "12.2",
+        "if_label": "IF 12.2"
       },
       "doi": "10.1016/j.apenergy.2025.125848",
       "image": "/assets/img/SolarNexus_framework.png",
@@ -58,11 +60,10 @@
       "summary": "This paper studies traffic-accident sentencing prediction by combining legal text, structured case attributes, and language-model reasoning for imprisonment, probation, and fine outcomes.",
       "details": "First published online Jul. 23, 2025",
       "journal_metrics": {
-        "top_percent": 25,
-        "top_label": "Top 25%",
-        "quartile_label": "Q1",
-        "impact_factor": "3.1",
-        "if_label": "IF 3.1"
+        "data_year": 2025,
+        "source_url": "https://link.springer.com/journal/10506",
+        "impact_factor": "5.3",
+        "if_label": "IF 5.3"
       },
       "doi": "10.1007/s10506-025-09472-8",
       "image": "/assets/img/TRACM_LLM_framework.png",
@@ -82,11 +83,10 @@
       "issue": "10",
       "pages": "12737-12750",
       "journal_metrics": {
-        "top_percent": 2,
-        "top_label": "Top 2%",
-        "quartile_label": "Q1",
-        "impact_factor": "8.4",
-        "if_label": "IF 8.4"
+        "data_year": 2025,
+        "source_url": "https://ieee-itss.org/pub/t-its/",
+        "impact_factor": "9.1",
+        "if_label": "IF 9.1"
       },
       "image": "/assets/img/fig-model.png",
       "image_alt": "Temporal graph cross attention trajectory prediction model diagram",

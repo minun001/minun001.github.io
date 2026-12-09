@@ -9,8 +9,16 @@ const section = (id) => read('profile/index.html').split(`id="${id}"`)[1].split(
 test('Profile distinguishes current VITA research from past SAIL undergraduate research', () => {
   const experience = section('profile-experience');
   assert.match(experience, /Graduate Researcher, VITA/);
-  assert.match(experience, /Vision Intelligence for Transportation AI Lab, Hanyang University/);
+  assert.match(experience, /Visual Intelligence for Transportation AI<\/a>, Hanyang University ERICA/);
+  assert.match(experience, /href="https:\/\/vita\.hanyang\.ac\.kr\/"/);
   assert.match(experience, /<em>Current<\/em>/);
+  const visit = read('_data/research_participation.yml').split('projects:')[0];
+  assert.match(visit, /institution: Kingston University/);
+  assert.match(visit, /role: Exchange and Visiting Research Student/);
+  assert.match(visit, /start: "2025-12"/);
+  assert.match(visit, /end: "2026-02"/);
+  assert.match(experience, /include participation-period\.html entry=visit/);
+  assert.match(experience, /publications\/theorising-service-routines/);
   assert.match(experience, /Undergraduate Researcher, SAIL/);
   assert.match(experience, /Smart Autonomous and Infrastructure Lab, Soonchunhyang University/);
   assert.match(experience, /Jul\. 2023 - Feb\. 2025/);
@@ -18,20 +26,35 @@ test('Profile distinguishes current VITA research from past SAIL undergraduate r
   assert.match(experience, /exploring VLMs and VLAs/);
 });
 
-test('Projects retain all existing topics and periods while highlighting first-author work', () => {
+test('Projects highlight first-author work and distinguish current and completed participation', () => {
   const projects = section('profile-projects');
-  assert.equal((projects.match(/<article class="about-project(?: [^"]+)?">/g) || []).length, 7);
   assert.match(projects.split('<details')[0], /TGCA: vehicle trajectory prediction/);
   assert.match(projects, /First author \| IEEE T-ITS, 2026/);
-  for (const text of [
-    'AI-driven mobility simulation and prediction', 'AI agent-based safety monitoring',
-    'child-care interaction analysis', 'TRACS-LLM', 'SolarNexus', 'Kingston University',
-    'Jul. 2024 - Present', 'Apr. 2026 - Present', 'Sep. 2024 - Present',
-    'Aug. 2024 - Nov. 2024', 'Feb. 2025 - Present', 'Dec. 2025 - Feb. 2026',
-  ]) assert.ok(projects.includes(text), text);
-  assert.match(projects, /nonverbal child-caregiver interactions/);
-  assert.match(projects, /sequence analysis and explainable AI/);
-  assert.doesNotMatch(projects, /Principal Investigator|2,300|2,871|82%|11%/);
+  assert.match(projects.split('<details')[0], /unless project\.end/);
+  assert.match(projects.split('<details')[1], /if project\.end/);
+  const data = read('_data/research_participation.yml');
+  for (const [id, start, end, role] of [
+    ['metropolitan-mobility', '2025-01', null, 'Participating researcher'],
+    ['safety-monitoring', '2026-04', null, 'Participating researcher'],
+    ['childcare-vision', '2024-09', '2026-04', 'Participating researcher'],
+    ['bk21-energy', '2025-03', '2026-08', 'Research assistant'],
+    ['dsc-legal-ai', '2024-08', '2024-11', 'Project leader, proposal contributor, and researcher'],
+  ]) {
+    const entry = data.split('  - id: ' + id)[1]?.split(/\r?\n  - id: /)[0];
+    assert.ok(entry, id);
+    assert.ok(entry.includes('start: "' + start + '"'), id);
+    assert.ok(entry.includes('role: ' + role), id);
+    if (end) assert.ok(entry.includes('end: "' + end + '"'), id);
+    else assert.doesNotMatch(entry, /end:/);
+  }
+  assert.match(data, /nonverbal child-caregiver interactions/);
+  assert.match(data, /SolarNexus/);
+  assert.doesNotMatch(projects + data, /Principal Investigator|2,300|2,871|82%|11%|project budget/i);
+  for (const page of ['profile', 'research', 'news']) {
+    const template = read(page + '/index.html');
+    assert.match(template, /site\.data\.research_participation\b/);
+    assert.match(template, /include participation-period\.html/);
+  }
 });
 
 test('Toolkit prioritizes research methods while retaining tools without duplicated collaboration copy', () => {
@@ -71,7 +94,7 @@ test('Verified publication news replaces the unsupported acceptance year without
   for (const id of ['news-safety-monitoring-2026', 'news-euroma-award-2026', 'news-hanyang-masters-2025']) {
     assert.ok(news.includes(`id="${id}"`));
   }
-  assert.match(news, /Started the M\.S\. program in Transportation and Logistics Engineering at Hanyang University in March 2025/);
+  assert.match(news, /Started the M\.S\. program in Transportation and Logistics Engineering at Hanyang University ERICA in March 2025/);
   assert.doesNotMatch(news, /speaker diarization|<img\b/);
 });
 

@@ -9,7 +9,7 @@ const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
 test('Profile uses the user-confirmed March 2025 Hanyang M.S. start', () => {
   const profile = read('profile/index.html');
   const graduate = profile.split('M.S. in Transportation and Logistics Engineering')[1].split('</div>')[0];
-  assert.match(graduate, /Hanyang University, Department of Transportation and Logistics Engineering/);
+  assert.match(graduate, /Hanyang University ERICA, Department of Transportation and Logistics Engineering, Ansan/);
   assert.match(graduate, /Mar\. 2025 - Present/);
   assert.doesNotMatch(graduate, /2026|transfer|Admitted|Graduate studies:/);
 });

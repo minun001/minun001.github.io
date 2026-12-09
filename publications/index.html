@@ -52,6 +52,7 @@ mobility_design: true
   .pub-section{display:grid;gap:1rem;scroll-margin-top:var(--section-anchor-offset)}
   .pub-section-head{padding-top:clamp(.65rem,2vw,1.4rem)}
   .pub-section-head h2{margin:0;font-size:clamp(1.55rem,3vw,2.55rem);font-weight:800;letter-spacing:-.043em;line-height:1.15;text-wrap:pretty}
+  .pub-metrics-note{margin:.45rem 0 0;color:var(--text-soft);font-size:.875rem;line-height:1.5}
   .pub-section-grid{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
   body.page-publications .pub-item{display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,22%);gap:.6rem clamp(1.4rem,4vw,3rem);align-content:start;align-items:start;min-width:0;padding:clamp(1.35rem,3vw,2.35rem) 0;border:0;border-top:1px solid var(--border-soft);border-radius:0;background:transparent;box-shadow:none;scroll-margin-top:var(--section-anchor-offset)}
   body.page-publications .pub-item-text{grid-template-columns:minmax(0,1fr)}
@@ -81,10 +82,11 @@ mobility_design: true
   .pub-journal-line{display:grid;gap:.5rem}
   .pub-journal-name{color:var(--text-title);font-weight:700}
   .pub-journal-metrics{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+  .pub-metrics-source{display:inline-flex;align-items:center;min-height:32px;padding-inline:.2rem;font-size:.8125rem;text-decoration:underline;text-underline-offset:.2em}
   .pub-journal-chip{position:relative;display:inline-flex;align-items:center;min-height:30px;padding:.25rem .5rem;border:0;border-radius:6px;background:#f1f4f7;color:var(--text-soft);font-family:inherit;font-size:.8125rem;font-weight:600;line-height:1.3;cursor:pointer;transition:transform .18s ease}
   .pub-journal-chip:hover,.pub-journal-chip:focus-visible{transform:translateY(-1px)}
   .pub-journal-chip:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-  @media(pointer:coarse){.pub-journal-chip{min-height:44px}}
+  @media(pointer:coarse){.pub-journal-chip,.pub-metrics-source{min-height:44px}}
   .pub-journal-chip--top{background:#ffe5df;color:#8f2d24}
   .pub-journal-chip--quartile{background:#e0f5e8;color:#176239}
   .pub-journal-chip--if{background:#e3efff;color:#245a91}
@@ -220,6 +222,9 @@ mobility_design: true
   <section class="pub-section" id="{{ section.key }}" data-publication-section>
     <div class="pub-section-head">
       <h2 data-editorial-motion="rule">{{ section.label | replace: 'Journals', 'journals' | replace: 'Conferences', 'conferences' }}</h2>
+      {% if section.key == 'international-journals' %}
+      <p class="pub-metrics-note">Journal metrics are separate from paper citation counts. Source links show the data year.</p>
+      {% endif %}
     </div>
     <div class="pub-section-grid" data-publication-grid="{{ section.key }}">
       {% for item in section.items %}
@@ -227,6 +232,7 @@ mobility_design: true
       {% assign visual = site.data.publication_visuals[item.id] %}
       {% assign fulltext = site.data.publication_fulltexts[item.id] %}
       {% assign display_venue = fulltext.conference | default: item.venue %}
+      {% assign journal_metrics = item.journal_metrics %}
       {% assign publication_scholar_url = item.scholar_url | default: fulltext.scholar_url %}
       {% assign has_verified_citations = false %}
       {% assign has_citation_link = false %}
@@ -248,18 +254,21 @@ mobility_design: true
           <div class="pub-meta-row">
             <span class="pub-meta-label">{% if section.key contains 'journals' %}Journal{% else %}Venue{% endif %}</span>
             <span class="pub-meta-value">
-              {% if item.journal_metrics and item.journal_metrics.top_label %}
+              {% if journal_metrics.if_label or journal_metrics.quartile_label or journal_metrics.top_label %}
               <span class="pub-journal-line">
                 <span class="pub-journal-name">{{ display_venue | escape }}</span>
                 <span class="pub-journal-metrics">
-                  {% if item.journal_metrics.top_label %}
-                  <button type="button" class="pub-journal-chip pub-journal-chip--top" aria-label="{{ item.journal_metrics.top_label | escape }}: play celebration">{{ item.journal_metrics.top_label }}</button>
+                  {% if journal_metrics.top_label %}
+                  <button type="button" class="pub-journal-chip pub-journal-chip--top" aria-label="{{ journal_metrics.top_label | escape }}: play celebration">{{ journal_metrics.top_label | escape }}</button>
                   {% endif %}
-                  {% if item.journal_metrics.quartile_label %}
-                  <button type="button" class="pub-journal-chip pub-journal-chip--quartile" aria-label="{{ item.journal_metrics.quartile_label | escape }}: play celebration">{{ item.journal_metrics.quartile_label }}</button>
+                  {% if journal_metrics.quartile_label %}
+                  <button type="button" class="pub-journal-chip pub-journal-chip--quartile" aria-label="{{ journal_metrics.quartile_label | escape }}{% if journal_metrics.category %} in {{ journal_metrics.category | escape }}{% endif %}{% if journal_metrics.rank and journal_metrics.category_total %}, {{ journal_metrics.rank }} of {{ journal_metrics.category_total }}{% endif %}: play celebration">{{ journal_metrics.quartile_label | escape }}</button>
                   {% endif %}
-                  {% if item.journal_metrics.if_label %}
-                  <button type="button" class="pub-journal-chip pub-journal-chip--if" aria-label="{{ item.journal_metrics.if_label | escape }}: play celebration">{{ item.journal_metrics.if_label }}</button>
+                  {% if journal_metrics.if_label %}
+                  <button type="button" class="pub-journal-chip pub-journal-chip--if" aria-label="{{ journal_metrics.if_label | escape }}{% if journal_metrics.data_year %} ({{ journal_metrics.data_year }}){% endif %}: play celebration">{{ journal_metrics.if_label | escape }}</button>
+                  {% endif %}
+                  {% if journal_metrics.source_url %}
+                  <a class="pub-metrics-source" href="{{ journal_metrics.source_url | escape }}" target="_blank" rel="noopener" aria-label="Source for {{ display_venue | escape }} journal metrics{% if journal_metrics.data_year %} ({{ journal_metrics.data_year }} data){% endif %}">{% if journal_metrics.data_year %}{{ journal_metrics.data_year }} data{% else %}Metrics source{% endif %}</a>
                   {% endif %}
                 </span>
               </span>

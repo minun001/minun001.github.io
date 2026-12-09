@@ -373,6 +373,7 @@ class ScholarRefreshTests(unittest.TestCase):
                 }.items():
                     self.assertEqual(record[field], expected)
                 self.assertEqual(record["citation_count"], 7)
+                self.assertEqual(record["journal_metrics"], override["journal_metrics"])
                 self.assertIn("Published Oct. 2026", record["details"])
                 self.assertIn("number={10}", record["bibtex"])
                 self.assertIn("doi={10.1109/TITS.2026.3703652}", record["bibtex"])
@@ -397,6 +398,21 @@ class ScholarRefreshTests(unittest.TestCase):
                 self.assertEqual(item["search_terms"], scholar.build_search_terms(item))
         metrics = json.loads(scholar.METRICS_OUTPUT_PATH.read_text(encoding="utf-8"))
         self.assertEqual(payload["checked_at"], metrics["checked_at"])
+
+    def test_published_journal_metrics_keep_publisher_provenance(self):
+        payload = json.loads(scholar.PUBLICATIONS_OUTPUT_PATH.read_text(encoding="utf-8"))
+        overrides = scholar.load_overrides()["scholar_overrides"]
+        journals = next(section["items"] for section in payload["sections"] if section["key"] == "international-journals")
+        for record in journals:
+            with self.subTest(journal=record["venue"]):
+                metrics = record["journal_metrics"]
+                self.assertEqual(metrics, overrides[record["id"]]["journal_metrics"])
+                self.assertIsInstance(metrics["data_year"], int)
+                self.assertTrue(metrics["source_url"].startswith("https://"))
+                self.assertEqual(metrics["if_label"], f'IF {metrics["impact_factor"]}')
+                if metrics.get("quartile_label") or metrics.get("top_label"):
+                    self.assertTrue(metrics["category"])
+                    self.assertLessEqual(metrics["rank"], metrics["category_total"])
 
     def test_transient_fetch_is_retried_with_bounded_backoff(self):
         with patch.object(scholar, "urlopen", side_effect=[URLError("temporary"), io.BytesIO(b"ok")]) as fetch, patch.object(scholar.time, "sleep") as sleep:

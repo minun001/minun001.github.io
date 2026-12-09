@@ -245,6 +245,7 @@ page_effects: true
   }
 </style>
 
+{% assign research_participation = site.data.research_participation %}
 <div class="about-page">
         <section class="photo-layout" aria-labelledby="profile-name">
           <div class="about-hero-copy">
@@ -253,7 +254,7 @@ page_effects: true
               <p class="profile-identity">AI for Intelligent Mobility</p>
               <p class="profile-role">
                 <strong>M.S. Student</strong>
-                <span>Hanyang University</span>
+                <span>Hanyang University ERICA</span>
                 <span>Department of Transportation and Logistics Engineering</span>
               </p>
               <p class="hero-intro">My research focuses on AI for autonomous driving and intelligent mobility, including vehicle trajectory prediction, traffic scene understanding, and Vision&ndash;Language&ndash;Action models.</p>
@@ -273,8 +274,8 @@ page_effects: true
                 <dd><button class="about-email-copy" type="button" aria-label="Copy email address" data-copy-email="minun001@hanyang.ac.kr" data-copy-label="minun001@hanyang.ac.kr"><span data-copy-text>minun001@hanyang.ac.kr</span></button><noscript><a href="mailto:{{ site.email | escape }}">{{ site.email | escape }}</a></noscript></dd>
               </div>
               <div>
-                <dt>Location</dt>
-                <dd>Seoul, Republic of Korea</dd>
+                <dt>Campus</dt>
+                <dd>ERICA, Ansan, Republic of Korea</dd>
               </div>
             </dl>
             <div class="about-actions signature-dock">
@@ -332,7 +333,7 @@ page_effects: true
               <li class="about-entry education-card" data-editorial-motion="point">
                 <div class="education-card__meta">Graduate study</div>
                 <h3>M.S. in Transportation and Logistics Engineering</h3>
-                <p>Hanyang University, Department of Transportation and Logistics Engineering, Seoul, Republic of Korea</p>
+                <p>Hanyang University ERICA, Department of Transportation and Logistics Engineering, Ansan, Republic of Korea</p>
                 <p class="about-entry-date"><em>Mar. 2025 - Present</em></p>
                 <p>Advisor: <strong>Byeongjoon Noh</strong></p>
                 <p class="about-mini-note">GPA: 4.42 / 4.5</p>
@@ -356,9 +357,16 @@ page_effects: true
             <ol class="profile-section-content profile-timeline" role="list">
               <li class="about-entry" data-editorial-motion="point">
                 <h3>Graduate Researcher, VITA</h3>
-                <p>Vision Intelligence for Transportation AI Lab, Hanyang University</p>
+                <p><a href="https://vita.hanyang.ac.kr/">Visual Intelligence for Transportation AI</a>, Hanyang University ERICA</p>
                 <p class="about-entry-date"><em>Current</em></p>
                 <p>Vehicle prediction and CCTV-based traffic understanding; exploring VLMs and VLAs for driving decision support.</p>
+              </li>
+              {% assign visit = research_participation.visiting_research %}
+              <li class="about-entry" data-editorial-motion="point">
+                <h3>{{ visit.role | escape }}</h3>
+                <p>{{ visit.institution | escape }}, London, United Kingdom</p>
+                <p class="about-entry-date"><em>{% include participation-period.html entry=visit %}</em></p>
+                <p>{{ visit.summary | escape }} <a href="{{ '/publications/theorising-service-routines/' | relative_url }}">Related research at EurOMA 2026</a>.</p>
               </li>
               <li class="about-entry" data-editorial-motion="point">
                 <h3>Undergraduate Researcher, SAIL</h3>
@@ -387,40 +395,28 @@ page_effects: true
                     <p><a href="{{ '/publications/' | relative_url }}#publication-5nxA0vEk-isC">View publication &#8594;</a></p>
                   </div>
                 </article>
+                {% for project in research_participation.projects %}
+                {% unless project.end %}
                 <article class="about-project profile-project-brief">
-                  <h3>AI-driven mobility simulation and prediction</h3>
-                  <p class="about-project-meta"><em>Proposal Author &amp; Researcher | Jul. 2024 - Present</em></p>
-                  <p>Contributing to a KAIST-led project on urban-scale transportation simulation and prediction.</p>
+                  <h3>{{ project.title | escape }}</h3>
+                  <p class="about-project-meta"><em>{{ project.role | escape }} | {% include participation-period.html entry=project %}</em></p>
+                  <p>{{ project.organization | escape }}. {{ project.summary | escape }}</p>
                 </article>
+                {% endunless %}
+                {% endfor %}
               </div>
               <details class="profile-more">
-                <summary>Other projects and grants</summary>
+                <summary>Completed research participation</summary>
                 <div class="profile-project-list">
+                  {% for project in research_participation.projects %}
+                  {% if project.end %}
                   <article class="about-project">
-                    <h3>AI agent-based safety monitoring</h3>
-                    <p class="about-project-meta"><em>Proposal Author &amp; Researcher | Apr. 2026 - Present</em></p>
-                    <p>Coordinating AI agents for safety monitoring across domains.</p>
+                    <h3>{{ project.title | escape }}</h3>
+                    <p class="about-project-meta"><em>{{ project.role | escape }} | {% include participation-period.html entry=project %}</em></p>
+                    <p>{{ project.organization | escape }}. {{ project.summary | escape }}</p>
                   </article>
-                  <article class="about-project">
-                    <h3>Computer vision for child-care interaction analysis</h3>
-                    <p class="about-project-meta"><em>Proposal Author &amp; Researcher | Sep. 2024 - Present</em></p>
-                    <p>Quantifying nonverbal child-caregiver interactions with computer vision and machine learning in the CRC project.</p>
-                  </article>
-                  <article class="about-project">
-                    <h3>TRACS-LLM: traffic accident judgment prediction</h3>
-                    <p class="about-project-meta"><em>Project Leader, Proposal Author &amp; Researcher | Aug. 2024 - Nov. 2024</em></p>
-                    <p>Led NLP and LLM-based traffic-case analysis for sentencing prediction in the DSC Living Lab.</p>
-                  </article>
-                  <article class="about-project">
-                    <h3>Photovoltaic forecasting | BK21</h3>
-                    <p class="about-project-meta"><em>Proposal Author &amp; Researcher | Feb. 2025 - Present</em></p>
-                    <p>Deep learning for adaptive photovoltaic forecasting, with related work in SolarNexus.</p>
-                  </article>
-                  <article class="about-project">
-                    <h3>Behavioral sequence analysis and explainable AI</h3>
-                    <p class="about-project-meta"><em>BK21 training, Kingston University | Dec. 2025 - Feb. 2026</em></p>
-                    <p>Studied visitor behavior using sequence analysis and explainable AI, with related service-routine research at EurOMA 2026.</p>
-                  </article>
+                  {% endif %}
+                  {% endfor %}
                 </div>
               </details>
             </div>

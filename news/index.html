@@ -59,6 +59,12 @@ mobility_design: true
     }
   </style>
 
+{% assign participation = site.data.research_participation %}
+{% assign visit = participation.visiting_research %}
+{% assign metropolitan = participation.projects | where: 'id', 'metropolitan-mobility' | first %}
+{% assign safety = participation.projects | where: 'id', 'safety-monitoring' | first %}
+{% assign childcare = participation.projects | where: 'id', 'childcare-vision' | first %}
+{% assign bk21 = participation.projects | where: 'id', 'bk21-energy' | first %}
 <div class="news-page" data-news-root>
         <section class="page-lead mobility-archive-lead" aria-labelledby="news-title">
           <div class="page-lead-copy">
@@ -119,8 +125,8 @@ mobility_design: true
 
             <article class="timeline-item" id="news-safety-monitoring-2026" data-news-item data-news-kind="project">
               <h3>AI Agent-based Multi-domain Safety Monitoring Project</h3>
-              <div class="news-meta-row"><span class="news-date">Apr. 2026 - Present</span><span class="news-badge project">Project</span></div>
-              <p>Developing coordination methods for AI agent-based safety monitoring.</p>
+              <div class="news-meta-row"><span class="news-date">{% include participation-period.html entry=safety %}</span><span class="news-badge project">Project</span></div>
+              <p>{{ safety.role | escape }} in a KAIA-funded project on AI agent coordination.</p>
             </article>
           </div>
         </section>
@@ -136,10 +142,10 @@ mobility_design: true
               <p>Selected for the national scholarship in science and engineering.</p>
             </article>
 
-            <article class="timeline-item" data-news-item data-news-kind="project">
-              <h3>Behavioral sequence analysis at Kingston University</h3>
-              <div class="news-meta-row"><span class="news-date">Dec. 2025 - Feb. 2026</span><span class="news-badge project">Project</span></div>
-              <p>Studied visitor behavior using sequence analysis and explainable AI during BK21 overseas research training.</p>
+            <article class="timeline-item" id="news-kingston-visit-2025" data-news-item data-news-kind="academic">
+              <h3>Research visit to {{ visit.institution | escape }}</h3>
+              <div class="news-meta-row"><span class="news-date">{% include participation-period.html entry=visit %}</span><span class="news-badge academic">Academic</span></div>
+              <p>{{ visit.summary | escape }}</p>
             </article>
 
             <article class="timeline-item" data-news-item data-news-kind="journal">
@@ -163,13 +169,19 @@ mobility_design: true
             <article class="timeline-item" id="news-hanyang-masters-2025" data-news-item data-news-kind="academic">
               <h3>Started M.S. at Hanyang University</h3>
               <div class="news-meta-row"><span class="news-date">Mar. 2025</span><span class="news-badge academic">Academic</span></div>
-              <p>Started the M.S. program in Transportation and Logistics Engineering at Hanyang University in March 2025.</p>
+              <p>Started the M.S. program in Transportation and Logistics Engineering at Hanyang University ERICA in March 2025.</p>
             </article>
 
             <article class="timeline-item" data-news-item data-news-kind="project">
               <h3>BK21 AIoT-Energy Project</h3>
-              <div class="news-meta-row"><span class="news-date">Feb. 2025 - Present</span><span class="news-badge project">Project</span></div>
-              <p>Research on adaptive photovoltaic power forecasting, with related work in SolarNexus.</p>
+              <div class="news-meta-row"><span class="news-date">{% include participation-period.html entry=bk21 %}</span><span class="news-badge project">Project</span></div>
+              <p>{{ bk21.role | escape }} in the BK21 AIoT and energy convergence group.</p>
+            </article>
+
+            <article class="timeline-item" id="news-metropolitan-mobility-2025" data-news-item data-news-kind="project">
+              <h3>Metropolitan Mobility Simulation and Prediction Project</h3>
+              <div class="news-meta-row"><span class="news-date">{% include participation-period.html entry=metropolitan %}</span><span class="news-badge project">Project</span></div>
+              <p>{{ metropolitan.role | escape }} in a KAIST-led project on metropolitan mobility simulation and prediction.</p>
             </article>
           </div>
         </section>
@@ -187,8 +199,8 @@ mobility_design: true
 
             <article class="timeline-item" data-news-item data-news-kind="project">
               <h3>CRC Child Care Interaction Analysis Project</h3>
-              <div class="news-meta-row"><span class="news-date">Sep. 2024 - Present</span><span class="news-badge project">Project</span></div>
-              <p>Computer vision and machine learning for nonverbal child-caregiver interaction analysis.</p>
+              <div class="news-meta-row"><span class="news-date">{% include participation-period.html entry=childcare %}</span><span class="news-badge project">Project</span></div>
+              <p>{{ childcare.summary | escape }}</p>
             </article>
 
             <article class="timeline-item" data-news-item data-news-kind="project">
@@ -207,12 +219,6 @@ mobility_design: true
               <h3>Outstanding Paper Award at KSCI Summer Conference</h3>
               <div class="news-meta-row"><span class="news-date">Jul. 2024</span><button type="button" class="news-badge award" aria-label="Award: play celebration">Award</button></div>
               <p>The urban traffic noise study received the Outstanding Paper Award from the Korea Society of Computer and Information.</p>
-            </article>
-
-            <article class="timeline-item" data-news-item data-news-kind="project">
-              <h3>Metropolitan Mobility Simulation and Prediction Project</h3>
-              <div class="news-meta-row"><span class="news-date">Jul. 2024 - Present</span><span class="news-badge project">Project</span></div>
-              <p>Contributing to a KAIST-led project on next-generation metropolitan mobility simulation and prediction.</p>
             </article>
 
             <article class="timeline-item" data-news-item data-news-kind="award">

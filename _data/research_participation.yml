@@ -1,0 +1,41 @@
+visiting_research:
+  institution: Kingston University
+  role: Exchange and Visiting Research Student
+  start: "2025-12"
+  end: "2026-02"
+  summary: Studied visitor behavior using sequence analysis and explainable AI.
+
+projects:
+  - id: metropolitan-mobility
+    title: Metropolitan mobility simulation and prediction
+    organization: KAIST-led project
+    role: Participating researcher
+    start: "2025-01"
+    summary: AI methods for simulation and prediction at metropolitan scale.
+  - id: safety-monitoring
+    title: Multi-domain safety monitoring
+    organization: KAIA-funded project
+    role: Participating researcher
+    start: "2026-04"
+    summary: Coordinating AI agents for safety monitoring across domains.
+  - id: bk21-energy
+    title: AIoT and energy convergence
+    organization: BK21
+    role: Research assistant
+    start: "2025-03"
+    end: "2026-08"
+    summary: Research on adaptive photovoltaic power forecasting, also explored in SolarNexus.
+  - id: childcare-vision
+    title: Computer vision for child-care interaction analysis
+    organization: Convergence Research Center
+    role: Participating researcher
+    start: "2024-09"
+    end: "2026-04"
+    summary: Quantifying nonverbal child-caregiver interactions with computer vision and machine learning.
+  - id: dsc-legal-ai
+    title: TRACS-LLM traffic accident judgment prediction
+    organization: DSC Living Lab
+    role: Project leader, proposal contributor, and researcher
+    start: "2024-08"
+    end: "2024-11"
+    summary: Led NLP and LLM-based traffic-case analysis for sentencing prediction.

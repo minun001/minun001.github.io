@@ -22,6 +22,15 @@ page_effects: true
     border-top: 1px solid var(--mobility-line);
   }
   #research-work .research-project-source { margin-top: 0; }
+  .current-projects-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+    gap: 1.25rem clamp(1.25rem, 4vw, 3rem);
+  }
+  .current-project { min-width: 0; padding-top: 1rem; border-top: 1px solid var(--mobility-line); }
+  .current-project h3 { margin: .25rem 0 .5rem; font-size: 1.25rem; line-height: 1.35; }
+  .current-project p { margin: .35rem 0 0; }
+  .current-project .current-project-meta { color: var(--text-soft); font-size: .9375rem; }
   @media (max-width: 760px) {
     #research-work .research-project-copy { grid-template-columns: minmax(0, 1fr); }
   }
@@ -47,6 +56,7 @@ page_effects: true
       <a href="#research-work">Selected work</a>
       <a href="#traffic-scenes">Traffic scenes</a>
       <a href="#vision-language-action">Vision-Language-Action</a>
+      <a href="#current-projects">Current projects</a>
       <a href="#related-research">Related research</a>
       <a href="#research-gallery">Gallery</a>
     </nav>
@@ -101,6 +111,24 @@ page_effects: true
       </div>
     </section>
   </div>
+
+  <section class="mobility-shell mobility-chapter" id="current-projects" aria-labelledby="current-projects-title">
+    <header class="mobility-section-header">
+      <h2 id="current-projects-title" data-editorial-motion="rule">Current projects</h2>
+    </header>
+    <div class="current-projects-list">
+      {% for project in site.data.research_participation.projects %}
+      {% unless project.end %}
+      <article class="current-project" id="project-{{ project.id | escape }}">
+        <p class="mobility-kicker">{{ project.organization | escape }}</p>
+        <h3>{{ project.title | escape }}</h3>
+        <p>{{ project.summary | escape }}</p>
+        <p class="current-project-meta">{{ project.role | escape }} &middot; {% include participation-period.html entry=project %}</p>
+      </article>
+      {% endunless %}
+      {% endfor %}
+    </div>
+  </section>
 
   <section class="mobility-shell mobility-chapter mobility-related" id="related-research" aria-labelledby="related-title">
     <header class="mobility-section-header">

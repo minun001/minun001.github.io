@@ -1,0 +1,7 @@
+{%- assign participation_start = include.entry.start | append: '-01' -%}
+<time datetime="{{ include.entry.start | escape }}">{{ participation_start | date: '%b. %Y' }}</time> -
+{% if include.entry.end -%}
+<time datetime="{{ include.entry.end | escape }}">{{ include.entry.end | append: '-01' | date: '%b. %Y' }}</time>
+{%- else -%}
+Present
+{%- endif -%}

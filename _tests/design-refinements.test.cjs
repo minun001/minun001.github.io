@@ -13,9 +13,9 @@ test('Profile puts one illustrated featured project above compact supporting pro
   assert.match(projects, /class="about-project profile-project-brief"/);
   assert.doesNotMatch(projects, /about-project-grid/);
   assert.equal((projects.match(/<img\b/g) || []).length, 1);
-  const more = projects.split('<summary>Other projects and grants</summary>')[1];
+  const more = projects.split('<summary>Completed research participation</summary>')[1];
   assert.match(more, /class="profile-project-list"/);
-  assert.equal((more.match(/<article\b/g) || []).length, 5);
+  assert.match(more, /for project in research_participation\.projects[\s\S]*if project\.end[\s\S]*<article/);
   assert.doesNotMatch(more, /<img\b/);
   assert.match(profile, /\.profile-project-featured \{ display: grid; grid-template-columns: minmax\(0, \.85fr\) minmax\(0, 1\.15fr\)/);
 });
