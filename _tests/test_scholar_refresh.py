@@ -399,7 +399,7 @@ class ScholarRefreshTests(unittest.TestCase):
         metrics = json.loads(scholar.METRICS_OUTPUT_PATH.read_text(encoding="utf-8"))
         self.assertEqual(payload["checked_at"], metrics["checked_at"])
 
-    def test_published_journal_metrics_keep_publisher_provenance(self):
+    def test_published_journal_metrics_keep_jcr_provenance(self):
         payload = json.loads(scholar.PUBLICATIONS_OUTPUT_PATH.read_text(encoding="utf-8"))
         overrides = scholar.load_overrides()["scholar_overrides"]
         journals = next(section["items"] for section in payload["sections"] if section["key"] == "international-journals")
@@ -412,7 +412,30 @@ class ScholarRefreshTests(unittest.TestCase):
                 self.assertEqual(metrics["if_label"], f'IF {metrics["impact_factor"]}')
                 if metrics.get("quartile_label") or metrics.get("top_label"):
                     self.assertTrue(metrics["category"])
+                    self.assertGreater(metrics["rank"], 0)
                     self.assertLessEqual(metrics["rank"], metrics["category_total"])
+
+    def test_2025_jcr_ranks_match_the_final_release(self):
+        # Clarivate JCR data year 2025, reloaded October 14, 2026.
+        snapshots = {
+            "5nxA0vEk-isC": ("IEEE%20T%20INTELL%20TRANSP", "Engineering, Civil", 8, 194, "9.1"),
+            "ufrVoPGSRksC": ("APPL%20ENERG", "Engineering, Chemical", 14, 183, "12.2"),
+            "LkGwnXOMwfcC": ("ARTIF%20INTELL%20LAW", "Law", 4, 446, "5.3"),
+        }
+        payload = json.loads(scholar.PUBLICATIONS_OUTPUT_PATH.read_text(encoding="utf-8"))
+        by_id = {record["id"]: record for section in payload["sections"] for record in section["items"]}
+        for record_id, (abbreviation, category, rank, total, impact_factor) in snapshots.items():
+            with self.subTest(journal=by_id[record_id]["venue"]):
+                self.assertEqual(by_id[record_id]["journal_metrics"], {
+                    "data_year": 2025,
+                    "source_url": f"https://jcr.clarivate.com/jcr-jp/journal-profile?journal={abbreviation}&year=2025",
+                    "quartile_label": "Q1",
+                    "category": category,
+                    "rank": rank,
+                    "category_total": total,
+                    "impact_factor": impact_factor,
+                    "if_label": f"IF {impact_factor}",
+                })
 
     def test_transient_fetch_is_retried_with_bounded_backoff(self):
         with patch.object(scholar, "urlopen", side_effect=[URLError("temporary"), io.BytesIO(b"ok")]) as fetch, patch.object(scholar.time, "sleep") as sleep:

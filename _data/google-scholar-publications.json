@@ -40,7 +40,11 @@
           "pages": "12737-12750",
           "journal_metrics": {
             "data_year": 2025,
-            "source_url": "https://ieee-itss.org/pub/t-its/",
+            "source_url": "https://jcr.clarivate.com/jcr-jp/journal-profile?journal=IEEE%20T%20INTELL%20TRANSP&year=2025",
+            "quartile_label": "Q1",
+            "category": "Engineering, Civil",
+            "rank": 8,
+            "category_total": 194,
             "impact_factor": "9.1",
             "if_label": "IF 9.1"
           },
@@ -78,7 +82,11 @@
           "pages": "125848",
           "journal_metrics": {
             "data_year": 2025,
-            "source_url": "https://www.sciencedirect.com/journal/applied-energy",
+            "source_url": "https://jcr.clarivate.com/jcr-jp/journal-profile?journal=APPL%20ENERG&year=2025",
+            "quartile_label": "Q1",
+            "category": "Engineering, Chemical",
+            "rank": 14,
+            "category_total": 183,
             "impact_factor": "12.2",
             "if_label": "IF 12.2"
           },
@@ -116,7 +124,11 @@
           "pages": "1-22",
           "journal_metrics": {
             "data_year": 2025,
-            "source_url": "https://link.springer.com/journal/10506",
+            "source_url": "https://jcr.clarivate.com/jcr-jp/journal-profile?journal=ARTIF%20INTELL%20LAW&year=2025",
+            "quartile_label": "Q1",
+            "category": "Law",
+            "rank": 4,
+            "category_total": 446,
             "impact_factor": "5.3",
             "if_label": "IF 5.3"
           },
