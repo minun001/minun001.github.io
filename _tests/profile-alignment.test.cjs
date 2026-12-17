@@ -6,10 +6,20 @@ const test = require('node:test');
 const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
 const section = (id) => read('profile/index.html').split(`id="${id}"`)[1].split('</section>')[0];
 
+test('Public academic affiliation uses the confirmed Hanyang Seoul Campus from one config', () => {
+  const config = read('_config.yml');
+  assert.match(config, /academic_affiliation:\s+institution: "Hanyang University"\s+campus: "Seoul Campus"\s+department: "Department of Transportation and Logistics Engineering"\s+location: "Seoul, Republic of Korea"/);
+  for (const path of ['_includes/home-research.html', 'profile/index.html', 'news/index.html']) {
+    assert.match(read(path), /assign academic_affiliation = site\.academic_affiliation/);
+  }
+  assert.match(read('profile/index.html'), /<dt>Campus<\/dt>\s*<dd>\{\{ academic_affiliation\.campus \| escape \}\}<\/dd>/);
+  assert.match(read('profile/index.html'), /Soonchunhyang University, Department of AI and Big Data, Asan, Korea/);
+});
+
 test('Profile distinguishes current VITA research from past SAIL undergraduate research', () => {
   const experience = section('profile-experience');
   assert.match(experience, /Graduate Researcher, VITA/);
-  assert.match(experience, /Visual Intelligence for Transportation AI<\/a>, Hanyang University ERICA/);
+  assert.match(experience, /Visual Intelligence for Transportation AI<\/a>, \{\{ academic_affiliation\.institution \| escape \}\}, \{\{ academic_affiliation\.campus \| escape \}\}/);
   assert.match(experience, /href="https:\/\/vita\.hanyang\.ac\.kr\/"/);
   assert.match(experience, /<em>Current<\/em>/);
   const visit = read('_data/research_participation.yml').split('projects:')[0];
@@ -94,7 +104,7 @@ test('Verified publication news replaces the unsupported acceptance year without
   for (const id of ['news-safety-monitoring-2026', 'news-euroma-award-2026', 'news-hanyang-masters-2025']) {
     assert.ok(news.includes(`id="${id}"`));
   }
-  assert.match(news, /Started the M\.S\. program in Transportation and Logistics Engineering at Hanyang University ERICA in March 2025/);
+  assert.match(news, /Started the M\.S\. program in Transportation and Logistics Engineering at \{\{ academic_affiliation\.institution \| escape \}\} \(\{\{ academic_affiliation\.campus \| escape \}\}\) in March 2025/);
   assert.doesNotMatch(news, /speaker diarization|<img\b/);
 });
 

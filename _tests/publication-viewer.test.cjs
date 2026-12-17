@@ -16,7 +16,7 @@ function fixture(search, catalog = records, rawJson, loadPDF) {
     constructor() { this.hidden = true; this.textContent = ''; this.listeners = {}; this.src = ''; }
     addEventListener(name, fn) { this.listeners[name] = fn; }
   }
-  const ids = ['media-status', 'publication-media-data', 'media-title', 'media-kind', 'media-download', 'media-original', 'media-actions', 'media-pdf', 'media-pdf-help', 'media-figure', 'media-figure-frame'];
+  const ids = ['media-status', 'publication-media-data', 'media-title', 'media-kind', 'media-download', 'media-original', 'media-actions', 'media-pdf', 'media-pdf-help', 'media-figure', 'media-figure-frame', 'media-affiliation-note'];
   const nodes = Object.fromEntries(ids.map(id => [id, new Element()]));
   nodes['publication-media-data'].textContent = rawJson ?? JSON.stringify(catalog);
   const document = { title: 'Publication viewer', listeners: {}, getElementById: id => nodes[id], addEventListener(name, fn) { this.listeners[name] = fn; } };
@@ -53,6 +53,19 @@ test('The image reader uses the original figure, meaningful alt text and a recov
   assert.equal(nodes['media-figure-frame'].hidden, true);
   assert.match(nodes['media-status'].textContent, /could not load/);
   assert.equal(nodes['media-actions'].hidden, false);
+});
+
+test('The current affiliation clarification appears only for a marked original PDF', () => {
+  const catalog = { ...records, paper: { ...records.paper, figure: records.figure.figure, show_current_affiliation_note: true } };
+  assert.equal(fixture('?paper=paper&type=pdf', catalog).nodes['media-affiliation-note'].hidden, false);
+  assert.equal(fixture('?paper=paper&type=figure', catalog).nodes['media-affiliation-note'].hidden, true);
+  assert.equal(fixture('?paper=paper&type=pdf').nodes['media-affiliation-note'].hidden, true);
+  assert.equal(fixture('?paper=unknown&type=pdf', catalog).nodes['media-affiliation-note'].hidden, true);
+  const papers = JSON.parse(read('_data/publication_fulltexts.json'));
+  const marked = Object.keys(papers).filter(key => papers[key].show_current_affiliation_note);
+  assert.deepEqual(marked, ['manual-its-world-congress-2026']);
+  assert.match(read('_layouts/conference-paper.html'), /if paper\.show_current_affiliation_note[\s\S]*include affiliation-clarification\.html/);
+  assert.match(read('viewer/index.html'), /id="media-affiliation-note" hidden>\{% include affiliation-clarification\.html %\}/);
 });
 
 test('A failed PDF renderer leaves original links available instead of an empty document', async () => {

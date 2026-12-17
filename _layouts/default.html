@@ -121,7 +121,7 @@
     <script src="{{ '/assets/site-analytics-config.js' | relative_url }}?v=20261011a"></script>
     <script src="{{ '/assets/analytics.js' | relative_url }}?v=20261011a"></script>
   {% elsif script_bundle == 'publication-media' %}
-    <script src="{{ '/assets/publication-viewer.js' | relative_url }}?v=20261105a" defer></script>
+    <script src="{{ '/assets/publication-viewer.js' | relative_url }}?v=20261217-affiliation" defer></script>
   {% endif %}
   {% assign tracked_paths = '/|/profile/|/research/|/publications/|/news/' | split: '|' %}
   {% if tracked_paths contains current_url %}

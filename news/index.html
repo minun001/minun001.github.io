@@ -65,6 +65,7 @@ mobility_design: true
   </style>
 
 {% assign participation = site.data.research_participation %}
+{% assign academic_affiliation = site.academic_affiliation %}
 {% assign visit = participation.visiting_research %}
 {% assign metropolitan = participation.projects | where: 'id', 'metropolitan-mobility' | first %}
 {% assign safety = participation.projects | where: 'id', 'safety-monitoring' | first %}
@@ -173,9 +174,9 @@ mobility_design: true
             </article>
 
             <article class="timeline-item" id="news-hanyang-masters-2025" data-news-item data-news-kind="academic">
-              <h3>Started M.S. at Hanyang University</h3>
+              <h3>Started M.S. at {{ academic_affiliation.institution | escape }}</h3>
               <div class="news-meta-row"><span class="news-date">Mar. 2025</span><span class="news-badge academic">Academic</span></div>
-              <p>Started the M.S. program in Transportation and Logistics Engineering at Hanyang University ERICA in March 2025.</p>
+              <p>Started the M.S. program in Transportation and Logistics Engineering at {{ academic_affiliation.institution | escape }} ({{ academic_affiliation.campus | escape }}) in March 2025.</p>
             </article>
 
             <article class="timeline-item" data-news-item data-news-kind="project">

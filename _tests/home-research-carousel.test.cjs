@@ -36,7 +36,7 @@ test("Home has one cinematic lead and Research owns the single automatic gallery
   const hero = homeTemplate.split('<section class="mobility-hero"')[1].split("</section>")[0];
   assert.match(hero, /<h1 id="research-title"[^>]*>AI for<br>\s*Intelligent Mobility\.<\/h1>/);
   assert.match(hero, /VLA &middot; Autonomous Driving/);
-  assert.match(hero, /Hyunsik Min[^<]*<\/strong><span>M\.S\. Student, Hanyang University/);
+  assert.match(hero, /Hyunsik Min[^<]*<\/strong><span>M\.S\. Student, \{\{ academic_affiliation\.institution \| escape \}\}, \{\{ academic_affiliation\.campus \| escape \}\}/);
   assert.match(hero, /\/research\/' \| relative_url \}\}">Explore Research/);
   assert.match(hero, /\/publications\/' \| relative_url \}\}">Publications/);
   assert.equal((hero.match(/<img /g) || []).length, 1);

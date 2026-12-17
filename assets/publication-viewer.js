@@ -12,7 +12,13 @@
     var url = new URL(path, origin);
     var extension = kind === 'pdf' ? /\.pdf$/i : /\.(png|jpe?g|webp|svg)$/i;
     if (url.origin !== origin || !url.pathname.startsWith(prefix) || !extension.test(url.pathname) || url.search || url.hash) return null;
-    return { title: record.title, alt: record.figure_alt || record.title, kind: kind, url: url.href };
+    return {
+      title: record.title,
+      alt: record.figure_alt || record.title,
+      kind: kind,
+      url: url.href,
+      showAffiliationNote: kind === 'pdf' && record.show_current_affiliation_note === true
+    };
   }
 
   async function initializeViewer(loadPDF) {
@@ -40,6 +46,8 @@
     var kind = document.getElementById('media-kind');
     kind.textContent = label;
     kind.hidden = false;
+    var affiliationNote = document.getElementById('media-affiliation-note');
+    if (affiliationNote) affiliationNote.hidden = !media.showAffiliationNote;
     ['media-download', 'media-original'].forEach(function (id) {
       document.getElementById(id).href = media.url;
     });

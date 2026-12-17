@@ -1,5 +1,6 @@
 {% assign archive = site.data['google-scholar-publications'] %}
 {% assign scholar = site.data['google-scholar-metrics'] %}
+{% assign academic_affiliation = site.academic_affiliation %}
 {% assign directions = site.data.research_directions | where: 'group', 'primary' %}
 {% assign primary_project = site.data.research_projects | where: 'group', 'primary' | first %}
 {% assign papers = '' | split: ',' %}
@@ -13,7 +14,7 @@
       <p class="mobility-kicker" data-editorial-motion="kicker">VLA &middot; Autonomous Driving</p>
       <h1 id="research-title" data-editorial-motion="copy">AI for<br> Intelligent Mobility.</h1>
       <p class="mobility-hero-description">Anticipating vehicle behavior, understanding traffic scenes, and connecting perception to driving decisions.</p>
-      <p class="mobility-hero-affiliation"><strong>Hyunsik Min</strong><span>M.S. Student, Hanyang University</span></p>
+      <p class="mobility-hero-affiliation"><strong>Hyunsik Min</strong><span>M.S. Student, {{ academic_affiliation.institution | escape }}, {{ academic_affiliation.campus | escape }}</span></p>
       <div class="mobility-actions">
         <a class="mobility-button" href="{{ '/research/' | relative_url }}">Explore Research</a>
         <a class="mobility-button mobility-button--quiet" href="{{ '/publications/' | relative_url }}">Publications</a>
@@ -123,7 +124,7 @@
       <ul class="mobility-index-list" data-editorial-motion="sequence">
         <li><time class="mobility-list-date" datetime="2026-10">Oct. 2026</time><a href="{{ '/news/' | relative_url }}?news=conference#news-its-congress-2026">ITS World Congress 2026</a></li>
         <li><time class="mobility-list-date" datetime="2026-10">Oct. 2026</time><a href="{{ '/news/' | relative_url }}?news=journal#news-tits-publication-2026">First-author IEEE T-ITS publication</a></li>
-        <li><time class="mobility-list-date" datetime="2025-03">Mar. 2025</time><a href="{{ '/news/' | relative_url }}?news=academic#news-hanyang-masters-2025">Started M.S. at Hanyang University</a></li>
+        <li><time class="mobility-list-date" datetime="2025-03">Mar. 2025</time><a href="{{ '/news/' | relative_url }}?news=academic#news-hanyang-masters-2025">Started M.S. at {{ academic_affiliation.institution | escape }}</a></li>
       </ul>
     </div>
   </section>

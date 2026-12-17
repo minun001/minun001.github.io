@@ -7,7 +7,7 @@ layout: default
   .conference-paper h1{margin:.75rem 0;font-size:clamp(1.5rem,4vw,2.25rem);line-height:1.25;text-wrap:pretty}
   .conference-paper h2{margin:1.5rem 0 .65rem;font-size:1.35rem}
   .conference-paper p{line-height:1.75}
-  .conference-paper .paper-byline,.conference-paper .paper-venue{margin:.5rem 0;color:var(--text-soft)}
+  .conference-paper .paper-byline,.conference-paper .paper-venue,.conference-paper .paper-affiliation-note{margin:.5rem 0;color:var(--text-soft)}
   .conference-paper .paper-links{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;margin:.75rem 0}
   .conference-paper a{color:var(--accent);text-underline-offset:.2em}
   .conference-paper .paper-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
@@ -20,6 +20,9 @@ layout: default
   <a href="{{ '/publications/#international-conferences' | relative_url }}">All publications</a>
   <h1 id="paper-title">{{ paper.title | escape }}</h1>
   <p class="paper-byline">{% for author in paper.authors %}{{ author.name | escape }}{% unless forloop.last %}, {% endunless %}{% endfor %}</p>
+  {% if paper.show_current_affiliation_note %}
+  <p class="paper-affiliation-note" id="paper-affiliation-note">{% include affiliation-clarification.html %}</p>
+  {% endif %}
   <p class="paper-venue">{{ paper.conference | escape }} · {{ paper.event_details | escape }}</p>
   <div class="paper-links" aria-label="Paper links">
     <a href="{{ '/viewer/' | relative_url }}?paper={{ page.paper_id | url_encode }}&amp;type=pdf">Read full paper (PDF)</a>

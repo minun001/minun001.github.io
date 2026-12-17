@@ -14,6 +14,7 @@ include_public_analytics: false
     <p class="media-kind" id="media-kind" hidden></p>
     <h1 id="media-title">Publication viewer</h1>
     <p id="media-status" role="status" aria-live="polite">Select a figure or PDF from Publications.</p>
+    <p class="media-help" id="media-affiliation-note" hidden>{% include affiliation-clarification.html %}</p>
   </header>
   <nav class="media-actions" id="media-actions" aria-label="Document controls" hidden>
     <a id="media-download" download>Download original file</a>
@@ -39,7 +40,12 @@ include_public_analytics: false
       {% for paper in section.items %}
       {% assign fulltext = site.data.publication_fulltexts[paper.id] %}
       {% if paper.image and paper.image != '' %}<li><a href="{{ paper.image | relative_url }}">{{ paper.title | escape }}: original figure</a></li>{% endif %}
-      {% if fulltext %}<li><a href="{{ fulltext.pdf_path | relative_url }}">{{ paper.title | escape }}: original PDF</a></li>{% endif %}
+      {% if fulltext %}
+      <li>
+        <a href="{{ fulltext.pdf_path | relative_url }}">{{ paper.title | escape }}: original PDF</a>
+        {% if fulltext.show_current_affiliation_note %}<p>{% include affiliation-clarification.html %}</p>{% endif %}
+      </li>
+      {% endif %}
       {% endfor %}
       {% endfor %}
     </ul>
@@ -60,7 +66,8 @@ include_public_analytics: false
   "title": {{ paper.title | jsonify | replace: '<', '\u003c' }},
   "figure": {% if paper.image and paper.image != '' %}{{ paper.image | relative_url | jsonify | replace: '<', '\u003c' }}{% else %}""{% endif %},
   "figure_alt": {{ paper.image_alt | default: paper.title | jsonify | replace: '<', '\u003c' }},
-  "pdf": {% if fulltext %}{{ fulltext.pdf_path | relative_url | jsonify | replace: '<', '\u003c' }}{% else %}""{% endif %}
+  "pdf": {% if fulltext %}{{ fulltext.pdf_path | relative_url | jsonify | replace: '<', '\u003c' }}{% else %}""{% endif %},
+  "show_current_affiliation_note": {% if fulltext.show_current_affiliation_note %}true{% else %}false{% endif %}
 }
 {%- assign wrote_record = true -%}
 {%- endif -%}

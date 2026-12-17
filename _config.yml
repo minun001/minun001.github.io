@@ -33,6 +33,12 @@ author:
   name: "Hyunsik Min"
   email: "minun001@hanyang.ac.kr"
 
+academic_affiliation:
+  institution: "Hanyang University"
+  campus: "Seoul Campus"
+  department: "Department of Transportation and Logistics Engineering"
+  location: "Seoul, Republic of Korea"
+
 nav:
   - name: "Home"
     link: "/"
