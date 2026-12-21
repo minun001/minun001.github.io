@@ -66,6 +66,7 @@ test('The current affiliation clarification appears only for a marked original P
   assert.deepEqual(marked, ['manual-its-world-congress-2026']);
   assert.match(read('_layouts/conference-paper.html'), /if paper\.show_current_affiliation_note[\s\S]*include affiliation-clarification\.html/);
   assert.match(read('viewer/index.html'), /id="media-affiliation-note" hidden>\{% include affiliation-clarification\.html %\}/);
+  assert.match(read('_includes/affiliation-clarification.html'), /is affiliated with \{\{ site\.academic_affiliation\.institution \| escape \}\}, \{\{ site\.academic_affiliation\.location \| escape \}\}\. The original manuscript has not been changed\./);
 });
 
 test('A failed PDF renderer leaves original links available instead of an empty document', async () => {

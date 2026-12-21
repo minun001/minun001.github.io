@@ -255,7 +255,7 @@ page_effects: true
               <p class="profile-identity">AI for Intelligent Mobility</p>
               <p class="profile-role">
                 <strong>M.S. Student</strong>
-                <span>{{ academic_affiliation.institution | escape }}, {{ academic_affiliation.campus | escape }}</span>
+                <span>{{ academic_affiliation.institution | escape }}</span>
                 <span>{{ academic_affiliation.department | escape }}</span>
               </p>
               <p class="hero-intro">My research focuses on AI for autonomous driving and intelligent mobility, including vehicle trajectory prediction, traffic scene understanding, and Vision&ndash;Language&ndash;Action models.</p>
@@ -275,8 +275,8 @@ page_effects: true
                 <dd><button class="about-email-copy" type="button" aria-label="Copy email address" data-copy-email="minun001@hanyang.ac.kr" data-copy-label="minun001@hanyang.ac.kr"><span data-copy-text>minun001@hanyang.ac.kr</span></button><noscript><a href="mailto:{{ site.email | escape }}">{{ site.email | escape }}</a></noscript></dd>
               </div>
               <div>
-                <dt>Campus</dt>
-                <dd>{{ academic_affiliation.campus | escape }}</dd>
+                <dt>Location</dt>
+                <dd>{{ academic_affiliation.location | escape }}</dd>
               </div>
             </dl>
             <div class="about-actions signature-dock">
@@ -334,7 +334,7 @@ page_effects: true
               <li class="about-entry education-card" data-editorial-motion="point">
                 <div class="education-card__meta">Graduate study</div>
                 <h3>M.S. in Transportation and Logistics Engineering</h3>
-                <p>{{ academic_affiliation.department | escape }}, {{ academic_affiliation.institution | escape }} ({{ academic_affiliation.campus | escape }}), {{ academic_affiliation.location | escape }}</p>
+                <p>{{ academic_affiliation.department | escape }}, {{ academic_affiliation.institution | escape }}, {{ academic_affiliation.location | escape }}</p>
                 <p class="about-entry-date"><em>Mar. 2025 - Present</em></p>
                 <p>Advisor: <strong>Byeongjoon Noh</strong></p>
                 <p class="about-mini-note">GPA: 4.42 / 4.5</p>
@@ -358,7 +358,7 @@ page_effects: true
             <ol class="profile-section-content profile-timeline" role="list">
               <li class="about-entry" data-editorial-motion="point">
                 <h3>Graduate Researcher, VITA</h3>
-                <p><a href="https://vita.hanyang.ac.kr/">Visual Intelligence for Transportation AI</a>, {{ academic_affiliation.institution | escape }}, {{ academic_affiliation.campus | escape }}</p>
+                <p><a href="https://vita.hanyang.ac.kr/">Visual Intelligence for Transportation AI</a>, {{ academic_affiliation.institution | escape }}, {{ academic_affiliation.location | escape }}</p>
                 <p class="about-entry-date"><em>Current</em></p>
                 <p>Vehicle prediction and CCTV-based traffic understanding; exploring VLMs and VLAs for driving decision support.</p>
               </li>
