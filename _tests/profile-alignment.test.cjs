@@ -6,14 +6,14 @@ const test = require('node:test');
 const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
 const section = (id) => read('profile/index.html').split(`id="${id}"`)[1].split('</section>')[0];
 
-test('Public academic affiliation uses the confirmed Hanyang institution and location from one config', () => {
+test('Public academic identity and degree use the confirmed Hanyang profile from one config', () => {
   const config = read('_config.yml');
-  assert.match(config, /academic_affiliation:\s+institution: "Hanyang University"\s+department: "Department of Transportation and Logistics Engineering"\s+location: "Seoul, Republic of Korea"/);
+  assert.match(config, /academic_affiliation:\s+institution: "Hanyang University"\s+department: "Department of Transportation and Logistics Engineering"\s+location: "Seoul, Republic of Korea"\s+degree: "M\.S\."\s+start: "2025-03"/);
   for (const path of ['_includes/home-research.html', 'profile/index.html', 'news/index.html']) {
     assert.match(read(path), /assign academic_affiliation = site\.academic_affiliation/);
   }
   assert.match(read('profile/index.html'), /<dt>Location<\/dt>\s*<dd>\{\{ academic_affiliation\.location \| escape \}\}<\/dd>/);
-  assert.match(read('profile/index.html'), /<strong>M\.S\. Student<\/strong>\s*<span>\{\{ academic_affiliation\.institution \| escape \}\}<\/span>\s*<span>\{\{ academic_affiliation\.department \| escape \}\}<\/span>/);
+  assert.match(read('profile/index.html'), /<strong>\{\{ academic_affiliation\.degree \| escape \}\} Student<\/strong>\s*<span>\{\{ academic_affiliation\.institution \| escape \}\}<\/span>\s*<span>\{\{ academic_affiliation\.department \| escape \}\}<\/span>/);
   assert.match(read('profile/index.html'), /Soonchunhyang University, Department of AI and Big Data, Asan, Korea/);
   for (const path of ['_config.yml', '_includes/home-research.html', 'profile/index.html', 'news/index.html', '_includes/affiliation-clarification.html']) {
     assert.doesNotMatch(read(path), /\b(?:campus|ansan|erica)\b/i, path);
@@ -108,7 +108,7 @@ test('Verified publication news replaces the unsupported acceptance year without
   for (const id of ['news-safety-monitoring-2026', 'news-euroma-award-2026', 'news-hanyang-masters-2025']) {
     assert.ok(news.includes(`id="${id}"`));
   }
-  assert.match(news, /Started the M\.S\. program in Transportation and Logistics Engineering at \{\{ academic_affiliation\.institution \| escape \}\} in March 2025/);
+  assert.match(news, /Started the \{\{ academic_affiliation\.degree \| escape \}\} program in the \{\{ academic_affiliation\.department \| escape \}\} at \{\{ academic_affiliation\.institution \| escape \}\} in \{\{ academic_affiliation\.start \| append: '-01' \| date: '%B %Y' \}\}/);
   assert.doesNotMatch(news, /speaker diarization|<img\b/);
 });
 
@@ -117,10 +117,11 @@ test('Home and News agree on the March 2025 Hanyang start and the correct archiv
   const news = read('news/index.html');
   const year = news.split('id="news-2025"')[1].split('id="news-2024"')[0];
   const milestone = year.split('id="news-hanyang-masters-2025"')[1].split('</article>')[0];
-  assert.match(home, /datetime="2025-03">Mar\. 2025<\/time><a href="[^"]+\?news=academic#news-hanyang-masters-2025"/);
+  assert.match(home, /datetime="\{\{ academic_affiliation\.start \| escape \}\}">\{\{ academic_affiliation\.start \| append: '-01' \| date: '%b\. %Y' \}\}<\/time><a href="[^"]+\?news=academic#news-hanyang-masters-2025"/);
   assert.equal((news.match(/id="news-hanyang-masters-2025"/g) || []).length, 1);
   assert.match(milestone, /data-news-kind="academic"/);
-  assert.match(milestone, /Mar\. 2025/);
+  assert.match(milestone, /<time class="news-date" datetime="\{\{ academic_affiliation\.start \| escape \}\}">\{\{ academic_affiliation\.start \| append: '-01' \| date: '%b\. %Y' \}\}<\/time>/);
+  assert.match(milestone, /Started \{\{ academic_affiliation\.degree \| escape \}\} at \{\{ academic_affiliation\.institution \| escape \}\}/);
   assert.ok(year.indexOf('TRACS-LLM publication') < year.indexOf('id="news-hanyang-masters-2025"'));
   assert.ok(year.indexOf('id="news-hanyang-masters-2025"') < year.indexOf('BK21 AIoT-Energy Project'));
   for (const page of [home, news, read('profile/index.html')]) {

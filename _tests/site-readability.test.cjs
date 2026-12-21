@@ -8,9 +8,11 @@ const read = (path) => readFileSync(join(__dirname, '..', path), 'utf8');
 
 test('Profile uses the user-confirmed March 2025 Hanyang M.S. start', () => {
   const profile = read('profile/index.html');
-  const graduate = profile.split('M.S. in Transportation and Logistics Engineering')[1].split('</div>')[0];
+  const graduate = profile.split('class="about-entry education-card"')[1].split('</li>')[0];
+  assert.match(graduate, /<h3>\{\{ academic_affiliation\.degree \| escape \}\} in \{\{ academic_affiliation\.department \| remove_first: 'Department of ' \| escape \}\}<\/h3>/);
   assert.match(graduate, /\{\{ academic_affiliation\.department \| escape \}\}, \{\{ academic_affiliation\.institution \| escape \}\}, \{\{ academic_affiliation\.location \| escape \}\}/);
-  assert.match(graduate, /Mar\. 2025 - Present/);
+  assert.match(graduate, /include participation-period\.html entry=academic_affiliation/);
+  assert.match(read('_includes/participation-period.html'), /assign participation_start = include\.entry\.start \| append: '-01'/);
   assert.doesNotMatch(graduate, /2026|transfer|Admitted|Graduate studies:/);
 });
 
@@ -175,9 +177,10 @@ test('Past conference wording is neutral and the Home news digest is newest firs
   const home = read('_includes/home-research.html');
   const featured = home.split('aria-labelledby="updates-title"')[1].split('</section>')[0];
   assert.match(featured, /<h2 id="updates-title">Selected milestones<\/h2>/);
-  assert.ok(featured.indexOf('Mar. 2025') > 0);
-  assert.ok(featured.indexOf('Oct. 2026') < featured.indexOf('Mar. 2025'));
-  assert.ok(featured.indexOf('?news=journal#news-tits-publication-2026') < featured.indexOf('Mar. 2025'));
+  const academicMilestone = featured.indexOf('?news=academic#news-hanyang-masters-2025');
+  assert.ok(academicMilestone > 0);
+  assert.ok(featured.indexOf('Oct. 2026') < academicMilestone);
+  assert.ok(featured.indexOf('?news=journal#news-tits-publication-2026') < academicMilestone);
   assert.match(featured, /\?news=conference#news-its-congress-2026/);
   assert.doesNotMatch(featured, /<img\b/);
   const contribution = news.split('id="news-its-congress-2026"')[1].split('</article>')[0];

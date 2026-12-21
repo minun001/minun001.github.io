@@ -63,10 +63,11 @@ test('The current affiliation clarification appears only for a marked original P
   assert.equal(fixture('?paper=unknown&type=pdf', catalog).nodes['media-affiliation-note'].hidden, true);
   const papers = JSON.parse(read('_data/publication_fulltexts.json'));
   const marked = Object.keys(papers).filter(key => papers[key].show_current_affiliation_note);
-  assert.deepEqual(marked, ['manual-its-world-congress-2026']);
+  assert.deepEqual(marked, ['manual-its-world-congress-2026', 'manual-euroma-2026']);
+  assert.equal(papers['manual-euroma-2026'].authors[0].affiliation, 'Soonchunhyang University, Republic of Korea');
   assert.match(read('_layouts/conference-paper.html'), /if paper\.show_current_affiliation_note[\s\S]*include affiliation-clarification\.html/);
   assert.match(read('viewer/index.html'), /id="media-affiliation-note" hidden>\{% include affiliation-clarification\.html %\}/);
-  assert.match(read('_includes/affiliation-clarification.html'), /is affiliated with \{\{ site\.academic_affiliation\.institution \| escape \}\}, \{\{ site\.academic_affiliation\.location \| escape \}\}\. The original manuscript has not been changed\./);
+  assert.match(read('_includes/affiliation-clarification.html'), /has been an \{\{ site\.academic_affiliation\.degree \| escape \}\} student in the \{\{ site\.academic_affiliation\.department \| escape \}\} at \{\{ site\.academic_affiliation\.institution \| escape \}\}, \{\{ site\.academic_affiliation\.location \| escape \}\}, since \{\{ site\.academic_affiliation\.start \| append: '-01' \| date: '%B %Y' \}\}\. The original manuscript has not been changed\./);
 });
 
 test('A failed PDF renderer leaves original links available instead of an empty document', async () => {

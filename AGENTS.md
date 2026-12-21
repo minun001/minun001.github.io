@@ -32,7 +32,7 @@ Current VLA work focuses on updating the No-GUIDANCE vs GUIDANCE page to show fi
 - Keep the site lightweight.
 - Avoid new dependencies unless clearly justified.
 - Preserve existing branding, footer, and author/contact information unless the task explicitly says otherwise.
-- Use academic_affiliation in _config.yml for Hyunsik Min's current affiliation: Hanyang University, Department of Transportation and Logistics Engineering, with Location set to Seoul, Republic of Korea. Use only the institution, department, and location for current affiliation labels. Keep archived publications intact and distinguish a current affiliation clarification from the original author information.
+- Use academic_affiliation in _config.yml as the single source for Hyunsik Min's current academic profile: Hanyang University, Department of Transportation and Logistics Engineering, Seoul, Republic of Korea, M.S. Student since March 2025. Keep the start date at month precision. Use only the institution, department, and location for current affiliation labels. Keep archived publications and their original author information intact, and label current affiliation separately.
 - Make the page responsive and accessible.
 - Add alt text for all meaningful images/GIFs.
 

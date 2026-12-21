@@ -254,7 +254,7 @@ page_effects: true
               <h1 class="about-name" id="profile-name" data-editorial-motion="rule">Hyunsik Min</h1>
               <p class="profile-identity">AI for Intelligent Mobility</p>
               <p class="profile-role">
-                <strong>M.S. Student</strong>
+                <strong>{{ academic_affiliation.degree | escape }} Student</strong>
                 <span>{{ academic_affiliation.institution | escape }}</span>
                 <span>{{ academic_affiliation.department | escape }}</span>
               </p>
@@ -333,9 +333,9 @@ page_effects: true
             <ol class="profile-section-content profile-timeline" role="list">
               <li class="about-entry education-card" data-editorial-motion="point">
                 <div class="education-card__meta">Graduate study</div>
-                <h3>M.S. in Transportation and Logistics Engineering</h3>
+                <h3>{{ academic_affiliation.degree | escape }} in {{ academic_affiliation.department | remove_first: 'Department of ' | escape }}</h3>
                 <p>{{ academic_affiliation.department | escape }}, {{ academic_affiliation.institution | escape }}, {{ academic_affiliation.location | escape }}</p>
-                <p class="about-entry-date"><em>Mar. 2025 - Present</em></p>
+                <p class="about-entry-date"><em>{% include participation-period.html entry=academic_affiliation %}</em></p>
                 <p>Advisor: <strong>Byeongjoon Noh</strong></p>
                 <p class="about-mini-note">GPA: 4.42 / 4.5</p>
               </li>

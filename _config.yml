@@ -37,6 +37,8 @@ academic_affiliation:
   institution: "Hanyang University"
   department: "Department of Transportation and Logistics Engineering"
   location: "Seoul, Republic of Korea"
+  degree: "M.S."
+  start: "2025-03"
 
 nav:
   - name: "Home"
